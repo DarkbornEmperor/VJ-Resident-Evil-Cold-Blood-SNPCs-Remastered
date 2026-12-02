@@ -40,6 +40,7 @@ local math_random = math.random
 function ENT:OnInput(key, activator, caller, data)
     if key == "step" then
         self:PlayFootstepSound()
+        util.ScreenShake(self:GetPos(), 10, 100, 0.4, 300)
     elseif key == "melee" then
         self:ExecuteMeleeAttack()
     elseif key == "death" then
@@ -96,16 +97,18 @@ function ENT:OnMeleeAttack(status, enemy)
         local attack = math_random(1,2)
         if attack == 1 then
             self.AnimTbl_MeleeAttack = "vjseq_attack1"
-            self.MeleeAttackDistance = 35
             self.MeleeAttackDamageDistance = 80
             self.HasMeleeAttackKnockBack = true
         elseif attack == 2 then
             self.AnimTbl_MeleeAttack = "vjseq_attack2"
-            self.MeleeAttackDistance = 30
             self.MeleeAttackDamageDistance = 70
             self.HasMeleeAttackKnockBack = false
         end
     end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:MeleeAttackTraceDirection()
+    return self:GetForward()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:MeleeAttackKnockbackVelocity(ent)
@@ -115,6 +118,7 @@ end
 function ENT:OnDeath(dmginfo, hitgroup, status)
     if status == "Init" then
         VJ_RECB_DeathCode(self)
+        VJ_RECB_StaticCorpseCheck(self)
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------

@@ -76,6 +76,10 @@ function ENT:Init()
     self:Spider_Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:MeleeAttackTraceDirection()
+    return self:GetForward()
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:RangeAttackProjVel(projectile)
     local projPos = projectile:GetPos()
     return VJ.CalculateTrajectory(self, self.EnemyData.Target, "Curve", projPos, 1, 1500)
@@ -88,6 +92,7 @@ end
 function ENT:OnDeath(dmginfo, hitgroup, status)
     if status == "Init" then
         VJ_RECB_DeathCode(self)
+        VJ_RECB_StaticCorpseCheck(self)
     elseif status == "DeathAnim" then
         if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
         if dmginfo:GetDamageForce():Length() < 800 then return end

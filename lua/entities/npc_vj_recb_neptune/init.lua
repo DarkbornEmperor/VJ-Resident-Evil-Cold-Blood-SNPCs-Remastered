@@ -23,7 +23,7 @@ ENT.AnimTbl_Flinch = ACT_SMALL_FLINCH
 ENT.HasMeleeAttack = true
 ENT.MeleeAttackDamage = 35
 ENT.TimeUntilMeleeAttackDamage = false
-ENT.MeleeAttackDistance = 40
+ENT.MeleeAttackDistance = 65
 ENT.MeleeAttackDamageDistance = 100
 ENT.HasDeathAnimation = true
 ENT.AnimTbl_Death = {ACT_DIESIMPLE, ACT_DIEVIOLENT}
@@ -77,9 +77,14 @@ function ENT:Init()
     self:Neptune_Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:MeleeAttackTraceDirection()
+    return self:GetForward()
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnDeath(dmginfo, hitgroup, status)
     if status == "Init" then
         VJ_RECB_DeathCode(self)
+        VJ_RECB_StaticCorpseCheck(self)
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------

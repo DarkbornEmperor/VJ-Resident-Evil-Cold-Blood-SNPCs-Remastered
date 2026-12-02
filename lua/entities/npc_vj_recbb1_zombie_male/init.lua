@@ -13,6 +13,9 @@ ENT.SoundTbl_FootStep = {
     "vj_recb/zombie/b1/footstep3.wav",
     "vj_recb/zombie/b1/footstep4.wav"
 }
+-- Custom
+ENT.Zombie_CanBeKnocked = false
+
 local math_random = math.random
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Zombie_Init()

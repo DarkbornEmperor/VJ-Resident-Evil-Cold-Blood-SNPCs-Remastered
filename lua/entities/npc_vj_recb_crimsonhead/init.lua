@@ -17,10 +17,6 @@ ENT.AnimTbl_Flinch = ACT_SMALL_FLINCH
 ENT.HasMeleeAttack = true
 ENT.TimeUntilMeleeAttackDamage = false
 ENT.MeleeAttackDamage = 30
-ENT.MeleeAttackDistance = 30
-ENT.MeleeAttackDamageDistance = 60
-ENT.MeleeAttackKnockBack_Forward1 = -100
-ENT.MeleeAttackKnockBack_Forward2 = -100
 ENT.HasDeathAnimation = true
 ENT.DeathAnimationDecreaseLengthAmount = -1
 ENT.DeathCorpseEntityClass = "prop_vj_animatable"
@@ -50,14 +46,15 @@ ENT.SoundTbl_Impact = {
     "vj_recb/shared/hit_flesh4.wav"
 }
 -- Custom
-ENT.HeadHealth = 20
-ENT.ChestHealth = 30
-ENT.RArmHealth = 15
-ENT.LArmHealth = 15
-ENT.Head_Damaged = false
-ENT.Chest_Damaged = false
-ENT.RArm_Damaged = false
-ENT.LArm_Damaged = false
+ENT.Zombie_HeadHealth = 20
+ENT.Zombie_ChestHealth = 30
+ENT.Zombie_RArmHealth = 15
+ENT.Zombie_LArmHealth = 15
+ENT.Zombie_LegHealth = 15
+ENT.Zombie_Head_Damaged = false
+ENT.Zombie_Chest_Damaged = false
+ENT.Zombie_RArm_Damaged = false
+ENT.Zombie_LArm_Damaged = false
 
 local math_random = math.random
 ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -134,6 +131,10 @@ function ENT:ZombieVoices()
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:MeleeAttackTraceDirection()
+    return self:GetForward()
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnDamaged(dmginfo, hitgroup, status)
     if status == "PostDamage" then
         if GetConVar("VJ_RECB_Dismember"):GetInt() == 0 then return end
@@ -143,30 +144,30 @@ function ENT:OnDamaged(dmginfo, hitgroup, status)
         local lArm = {4} -- Left Arm
         local rArm = {5} -- Right Arm
         if VJ.HasValue(head, hitgroup) && self:GetModel() != "models/vj_recb/b3/zombie_crimsonhead_researcher.mdl" then
-            self.HeadHealth = self.HeadHealth - dmginfo:GetDamage()
-            if !self.Head_Damaged && hitgroup == HITGROUP_HEAD && self.HeadHealth <= 0 && myHP > 0 then
-                self.Head_Damaged = true
+            self.CrimsonHead_HeadHealth = self.CrimsonHead_HeadHealth - dmginfo:GetDamage()
+            if !self.CrimsonHead_Head_Damaged && hitgroup == HITGROUP_HEAD && self.CrimsonHead_HeadHealth <= 0 && myHP > 0 then
+                self.CrimsonHead_Head_Damaged = true
                 dmginfo:SetDamageCustom(VJ.DMG_FORCE_FLINCH)
                 self:Dismember(hitgroup)
             end
         elseif VJ.HasValue(chest, hitgroup) then
-            self.ChestHealth = self.ChestHealth - dmginfo:GetDamage()
-            if !self.Chest_Damaged && hitgroup == HITGROUP_CHEST && self.ChestHealth <= 0 && myHP > 0 then
-                self.Chest_Damaged = true
+            self.CrimsonHead_ChestHealth = self.CrimsonHead_ChestHealth - dmginfo:GetDamage()
+            if !self.CrimsonHead_Chest_Damaged && hitgroup == HITGROUP_CHEST && self.CrimsonHead_ChestHealth <= 0 && myHP > 0 then
+                self.CrimsonHead_Chest_Damaged = true
                 dmginfo:SetDamageCustom(VJ.DMG_FORCE_FLINCH)
                 self:Dismember(hitgroup)
             end
         elseif VJ.HasValue(lArm, hitgroup) then
-            self.LArmHealth = self.LArmHealth - dmginfo:GetDamage()
-            if !self.LArm_Damaged && hitgroup == HITGROUP_LEFTARM && self.LArmHealth <= 0 && myHP > 0 then
-                self.LArm_Damaged = true
+            self.CrimsonHead_LArmHealth = self.CrimsonHead_LArmHealth - dmginfo:GetDamage()
+            if !self.CrimsonHead_LArm_Damaged && hitgroup == HITGROUP_LEFTARM && self.CrimsonHead_LArmHealth <= 0 && myHP > 0 then
+                self.CrimsonHead_LArm_Damaged = true
                 dmginfo:SetDamageCustom(VJ.DMG_FORCE_FLINCH)
                 self:Dismember(hitgroup)
             end
         elseif VJ.HasValue(rArm, hitgroup) then
-            self.RArmHealth = self.RArmHealth - dmginfo:GetDamage()
-            if !self.RArm_Damaged && hitgroup == HITGROUP_RIGHTARM && self.RArmHealth <= 0 && myHP > 0 then
-                self.RArm_Damaged = true
+            self.CrimsonHead_RArmHealth = self.CrimsonHead_RArmHealth - dmginfo:GetDamage()
+            if !self.CrimsonHead_RArm_Damaged && hitgroup == HITGROUP_RIGHTARM && self.CrimsonHead_RArmHealth <= 0 && myHP > 0 then
+                self.CrimsonHead_RArm_Damaged = true
                 dmginfo:SetDamageCustom(VJ.DMG_FORCE_FLINCH)
                 self:Dismember(hitgroup)
             end
@@ -220,11 +221,12 @@ local deathHead = {ACT_DIE_HEADSHOT, ACT_DIE_GUTSHOT}
 local deathDef = {ACT_DIESIMPLE, ACT_DIEBACKWARD, ACT_DIEFORWARD, ACT_DIEVIOLENT, ACT_DIE_CHESTSHOT, ACT_DIE_GUTSHOT, ACT_DIE_BACKSHOT}
 --
 function ENT:OnDeath(dmginfo, hitgroup, status)
-    if status == "Init" && self.MovementType == VJ_MOVETYPE_STATIONARY then
-        self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
-    end
     if status == "Init" then
         VJ_RECB_DeathCode(self)
+        VJ_RECB_StaticCorpseCheck(self)
+        if self.MovementType == VJ_MOVETYPE_STATIONARY then
+            self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
+        end
     elseif status == "DeathAnim" then
         if hitgroup == HITGROUP_HEAD then
             self.AnimTbl_Death = deathHead
@@ -247,15 +249,15 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
             self:RemoveAllDecals()
 
         elseif hitgroup == HITGROUP_CHEST then
-            if !self.Chest_Damaged then
+            if !self.CrimsonHead_Chest_Damaged then
                 self:Dismember(hitgroup)
             end
         elseif hitgroup == HITGROUP_LEFTARM then
-            if !self.LArm_Damaged then
+            if !self.CrimsonHead_LArm_Damaged then
                 self:Dismember(hitgroup)
             end
         elseif hitgroup == HITGROUP_RIGHTARM then
-            if !self.RArm_Damaged then
+            if !self.CrimsonHead_RArm_Damaged then
                 self:Dismember(hitgroup)
             end
         elseif hitgroup == HITGROUP_LEFTLEG then

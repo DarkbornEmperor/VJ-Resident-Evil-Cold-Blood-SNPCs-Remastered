@@ -96,19 +96,21 @@ function ENT:OnMeleeAttack(status, enemy)
         if attack == 1 then
             self.AnimTbl_MeleeAttack = ACT_MELEE_ATTACK1
             self.MeleeAttackDamage = 35
-            self.MeleeAttackDistance = 30
             self.MeleeAttackDamageDistance = 60
             self.SoundTbl_MeleeAttackExtra = "vj_recb/licker/li_slash.wav"
             self.HasMeleeAttackMissSounds = true
         elseif attack == 2 then
             self.AnimTbl_MeleeAttack = ACT_MELEE_ATTACK2
             self.MeleeAttackDamage = 30
-            self.MeleeAttackDistance = 30
             self.MeleeAttackDamageDistance = 70
             self.SoundTbl_MeleeAttackExtra = "vj_recb/licker/li_tongue.wav"
             self.HasMeleeAttackMissSounds = false
         end
     end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:MeleeAttackTraceDirection()
+    return self:GetForward()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnLeapAttack(status, enemy)
@@ -120,6 +122,7 @@ end
 function ENT:OnDeath(dmginfo, hitgroup, status)
     if status == "Init" then
         VJ_RECB_DeathCode(self)
+        VJ_RECB_StaticCorpseCheck(self)
     elseif status == "DeathAnim" then
         if hitgroup == HITGROUP_HEAD then
             self.AnimTbl_Death = ACT_DIE_HEADSHOT

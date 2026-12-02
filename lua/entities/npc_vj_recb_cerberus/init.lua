@@ -18,7 +18,6 @@ ENT.HasMeleeAttack = true
 ENT.TimeUntilMeleeAttackDamage = false
 ENT.MeleeAttackDamage = 30
 ENT.MeleeAttackDistance = 25
-ENT.MeleeAttackDamageDistance = 60
 ENT.HasLeapAttack = true
 ENT.AnimTbl_LeapAttack = "jump_window"
 ENT.NextLeapAttackTime = 8
@@ -106,13 +105,32 @@ function ENT:Init()
     self:SetCollisionBounds(Vector(15, 15, 40), Vector(-15, -15, 0))
     self:Cerberus_Init()
 end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:OnThinkActive()
+    if GetConVar("VJ_RECB_CerberusSleep"):GetInt() == 0 or self.VJ_Controlled then return end
+    -- Sleep system
+    local curTime = CurTime()
+    if !self.Alerted && !IsValid(self.EnemyData.Target) && !self:IsMoving() && curTime > self.Cerberus_NextSleepT && !self.Cerberus_Sleeping && !self:IsBusy() then
+        local sleepTime = math_rand(15,30) -- How long it should sleep
+        self.Cerberus_Sleeping = true
+        self:PlayAnim(ACT_CROUCH, true, false)
+        self:SetState(VJ_STATE_ONLY_ANIMATION, sleepTime)
+        timer.Simple(sleepTime, function() -- Reset after sleepTime expires
+            if IsValid(self) && self.Cerberus_Sleeping then
+                self.Cerberus_Sleeping = false
+                self:PlayAnim(ACT_STAND, true, false)
+                self.Cerberus_NextSleepT = curTime + math_rand(15,45)
+            end
+        end)
+    end
+end
 -----------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnAlert(ent)
     if self.Cerberus_Sleeping then -- Wake up if sleeping and play a special alert animation
         local curTime = CurTime()
         if self:GetState() == VJ_STATE_ONLY_ANIMATION then self:SetState() end
         self.Cerberus_Sleeping = false
-        self:PlayAnim(ACT_HOP, true, false, false)
+        self:PlayAnim(ACT_STAND, true, false)
         self.Cerberus_NextSleepT = curTime + 20
     elseif math_random(1,2) == 1 then
         self:PlayAnim("bark", true, false, true)
@@ -123,27 +141,16 @@ function ENT:OnAlert(ent)
     end
 end
 -----------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:OnResetEnemy()
+    self.Cerberus_NextSleepT = CurTime() + math.Rand(15, 45)
+end
+-----------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnCallForHelp(ally)
     self:PlayAnim("growl", true, false, true)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnThinkActive()
-    if GetConVar("VJ_RECB_CerberusSleep"):GetInt() == 0 or self.VJ_Controlled then return end
-    -- Sleep system
-    local curTime = CurTime()
-    if !self.Alerted && !IsValid(self.EnemyData.Target) && !self:IsMoving() && curTime > self.Cerberus_NextSleepT && !self.Cerberus_Sleeping && !self:IsBusy() then
-        local sleepTime = math_rand(15, 30) -- How long it should sleep
-        self.Cerberus_Sleeping = true
-        self:PlayAnim(ACT_CROUCH, true, false, false)
-        self:SetState(VJ_STATE_ONLY_ANIMATION, sleepTime)
-        timer.Simple(sleepTime, function() -- Reset after sleepTime expires
-            if IsValid(self) && self.Cerberus_Sleeping then
-                self.Cerberus_Sleeping = false
-                self:PlayAnim(ACT_STAND, true, false, false)
-                self.Cerberus_NextSleepT = curTime + math_rand(15, 45)
-            end
-        end)
-    end
+function ENT:MeleeAttackTraceDirection()
+    return self:GetForward()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnLeapAttack(status, enemy)
@@ -155,6 +162,7 @@ end
 function ENT:OnDeath(dmginfo, hitgroup, status)
     if status == "Init" then
         VJ_RECB_DeathCode(self)
+        VJ_RECB_StaticCorpseCheck(self)
     elseif status == "DeathAnim" then
         if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
         if dmginfo:GetDamageForce():Length() < 800 then return end
@@ -162,7 +170,11 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
             self.HasDeathSounds = false
             ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, self:GetAngles())
             VJ.EmitSound(self, "vj_recb/zombie/zom_headburst.wav", 75, 100)
-            self:SetBodygroup(0,1)
+            if self:GetModel() == "models/vj_recb/b3/dog.mdl" then
+                self:SetBodygroup(1,1)
+            else
+                self:SetBodygroup(0,1)
+            end
             self:RemoveAllDecals()
 
             /*if self.HasGibOnDeathEffects then

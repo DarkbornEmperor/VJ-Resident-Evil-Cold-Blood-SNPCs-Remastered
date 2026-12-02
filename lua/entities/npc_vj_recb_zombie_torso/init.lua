@@ -17,7 +17,7 @@ ENT.AnimTbl_Flinch = ACT_SMALL_FLINCH
 ENT.HasMeleeAttack = true
 ENT.TimeUntilMeleeAttackDamage = false
 ENT.MeleeAttackDamage = 25
-ENT.MeleeAttackDistance = 20
+ENT.MeleeAttackDistance = 25
 ENT.MeleeAttackDamageDistance = 40
 ENT.MeleeAttackPlayerSpeed = true
 ENT.HasMeleeAttackPlayerSpeedSounds = false
@@ -25,8 +25,6 @@ ENT.MeleeAttackPlayerSpeedWalk = 0.01
 ENT.MeleeAttackPlayerSpeedRun = 0.01
 ENT.MeleeAttackPlayerSpeedTime = 1.7
 ENT.HasMeleeAttackKnockBack = true
-ENT.MeleeAttackKnockBack_Forward1 = -100
-ENT.MeleeAttackKnockBack_Forward2 = -100
 ENT.HasDeathAnimation = true
 ENT.AnimTbl_Death = ACT_DIESIMPLE
 ENT.DeathAnimationDecreaseLengthAmount = -1
@@ -289,6 +287,7 @@ end
 function ENT:OnDeath(dmginfo, hitgroup, status)
     if status == "Init" then
         VJ_RECB_DeathCode(self)
+        VJ_RECB_StaticCorpseCheck(self)
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------

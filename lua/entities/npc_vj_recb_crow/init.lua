@@ -12,18 +12,17 @@ ENT.BloodColor = VJ.BLOOD_COLOR_RED
 ENT.BloodParticle = "vj_recb_blood_red"
 ENT.BloodDecal = "VJ_RECB_Blood_Red"
 ENT.HullType = HULL_TINY
-ENT.MovementType = VJ_MOVETYPE_AERIAL
+//ENT.MovementType = VJ_MOVETYPE_AERIAL
 ENT.Aerial_FlyingSpeed_Calm = 200
 ENT.Aerial_FlyingSpeed_Alerted = 200
 ENT.Aerial_AnimTbl_Calm = ACT_WALK
 ENT.Aerial_AnimTbl_Alerted = ACT_WALK
+//ENT.AA_GroundLimit = 1
 ENT.CanFlinch = true
 ENT.AnimTbl_Flinch = ACT_SMALL_FLINCH
 ENT.HasMeleeAttack = true
 ENT.MeleeAttackDamage = 5
 ENT.TimeUntilMeleeAttackDamage = false
-ENT.MeleeAttackDistance = 20
-ENT.MeleeAttackDamageDistance = 40
 ENT.HasDeathAnimation = true
 ENT.AnimTbl_Death = ACT_DIESIMPLE
 ENT.DeathAnimationDecreaseLengthAmount = -1
@@ -37,6 +36,15 @@ ENT.ControllerParams = {
     ThirdP_Offset = Vector(30, 25, -30),
     FirstP_Bone = "Bip01 Head",
     FirstP_Offset = Vector(0, 0, 5)
+}
+ENT.SoundTbl_MeleeAttackExtra =
+    "vj_recb/crow/crow_peck.wav"
+
+ENT.SoundTbl_Impact = {
+    "vj_recb/shared/hit_flesh1.wav",
+    "vj_recb/shared/hit_flesh2.wav",
+    "vj_recb/shared/hit_flesh3.wav",
+    "vj_recb/shared/hit_flesh4.wav"
 }
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnInput(key, activator, caller, data)
@@ -59,32 +67,27 @@ function ENT:Crow_Init()
     self.SoundTbl_Alert =
         "vj_recb/crow/crow_caw.wav"
 
-    self.SoundTbl_MeleeAttackExtra =
-        "vj_recb/crow/crow_peck.wav"
-
     self.SoundTbl_BeforeMeleeAttack =
         "vj_recb/crow/crow_attack.wav"
 
     self.SoundTbl_Death =
         "vj_recb/crow/crow_die.wav"
-
-    self.SoundTbl_Impact = {
-        "vj_recb/shared/hit_flesh1.wav",
-        "vj_recb/shared/hit_flesh2.wav",
-        "vj_recb/shared/hit_flesh3.wav",
-        "vj_recb/shared/hit_flesh4.wav"
-    }
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
-    self:SetCollisionBounds(Vector(8, 8, 12),Vector(-8, -8, 0))
+    self:SetCollisionBounds(Vector(5, 5, 88),Vector(-5, -5, 0))
     self:Crow_Init()
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:MeleeAttackTraceDirection()
+    return self:GetForward()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnDeath(dmginfo, hitgroup, status)
     if status == "Init" then
-        self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
+        //self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
         VJ_RECB_DeathCode(self)
+        VJ_RECB_StaticCorpseCheck(self)
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------

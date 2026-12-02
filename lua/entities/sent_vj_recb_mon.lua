@@ -20,6 +20,7 @@ local entsList = {
     "npc_vj_recbb1_zombie_female:5",
     "npc_vj_recbb1_zombie_hunk:8",
     "npc_vj_recbb1_zombie_torso:6",
+    "npc_vj_recbb1_cerberus:15",
     "npc_vj_recb_zombie_resear:3",
     "npc_vj_recb_zombie_priest:3",
     "npc_vj_recb_zombie_male",

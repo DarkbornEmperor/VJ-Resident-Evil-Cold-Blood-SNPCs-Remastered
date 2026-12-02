@@ -42,6 +42,7 @@ ENT.ControllerParams = {
 function ENT:OnInput(key, activator, caller, data)
     if key == "step" then
         self:PlayFootstepSound()
+        util.ScreenShake(self:GetPos(), 10, 100, 0.4, 300)
     elseif key == "melee" then
         self:ExecuteMeleeAttack()
     elseif key == "death" then
@@ -80,6 +81,10 @@ function ENT:Init()
     self:Tyrant_Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:MeleeAttackTraceDirection()
+    return self:GetForward()
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:MeleeAttackKnockbackVelocity(ent)
     return self:GetForward() * 180 + self:GetUp() * 80
 end
@@ -87,6 +92,7 @@ end
 function ENT:OnDeath(dmginfo, hitgroup, status)
     if status == "Init" then
         VJ_RECB_DeathCode(self)
+        VJ_RECB_StaticCorpseCheck(self)
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------

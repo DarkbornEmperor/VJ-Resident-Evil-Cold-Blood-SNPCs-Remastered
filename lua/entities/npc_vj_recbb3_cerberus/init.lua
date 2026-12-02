@@ -64,32 +64,3 @@ function ENT:OnAlert(ent)
         self.SoundTbl_Alert = "vj_recb/cerberus/b3/dog_growl.wav"
     end
 end
----------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnDeath(dmginfo, hitgroup, status)
-    if status == "Init" then
-        VJ_RECB_DeathCode(self)
-    elseif status == "DeathAnim" then
-        if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
-        if dmginfo:GetDamageForce():Length() < 800 then return end
-        if hitgroup == HITGROUP_HEAD then
-            self.HasDeathSounds = false
-            ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, self:GetAngles())
-            VJ.EmitSound(self, "vj_recb/zombie/zom_headburst.wav", 75, 100)
-            self:SetBodygroup(1,1)
-            self:RemoveAllDecals()
-
-            /*if self.HasGibOnDeathEffects then
-                local bloodEffect = ents.Create("info_particle_system")
-                bloodEffect:SetKeyValue("effect_name", "blood_advisor_pierce_spray")
-                bloodEffect:SetPos(self:GetAttachment(self:LookupAttachment("head")).Pos)
-                bloodEffect:SetAngles(self:GetAttachment(self:LookupAttachment("head")).Ang)
-                bloodEffect:SetParent(self)
-                bloodEffect:Fire("SetParentAttachment", "head")
-                bloodEffect:Spawn()
-                bloodEffect:Activate()
-                bloodEffect:Fire("Start", nil, 0)
-                bloodEffect:Fire("Kill", nil, 5)
-            end*/
-        end
-    end
-end

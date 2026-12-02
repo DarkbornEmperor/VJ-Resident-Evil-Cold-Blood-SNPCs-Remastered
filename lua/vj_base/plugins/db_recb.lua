@@ -14,6 +14,7 @@ local spawnCategory = "Resident Evil: Cold Blood"
 local subCategory = "Beta 1"
 VJ.AddNPC("Cerberus (B1)", "npc_vj_recbb1_cerberus", spawnCategory, {SubCategory = subCategory})
 VJ.AddNPC("Hunter (B1)", "npc_vj_recbb1_hunter", spawnCategory, {SubCategory = subCategory})
+VJ.AddNPC("Spider (Black Tiger) (B1)", "npc_vj_recbb1_spider_blacktiger", spawnCategory, {SubCategory = subCategory})
 VJ.AddNPC("Zombie (Female) (B1)", "npc_vj_recbb1_zombie_female", spawnCategory, {SubCategory = subCategory})
 VJ.AddNPC("Zombie (Hunk)", "npc_vj_recbb1_zombie_hunk", spawnCategory, {SubCategory = subCategory})
 VJ.AddNPC("Zombie (Male) (B1)", "npc_vj_recbb1_zombie_male", spawnCategory, {SubCategory = subCategory})
@@ -120,7 +121,7 @@ VJ.AddConVar("VJ_RECB_CerberusSleep", 0, bit_bor(FCVAR_ARCHIVE, FCVAR_NOTIFY))
 
 -- Map Spawner ConVars --
 VJ.AddClientConVar("VJ_RECB_MapSpawner_Music", 1, "Music For Map Spawner")
-VJ.AddClientConVar("VJ_RECB_MapSpawner_Ambient", 1, "Ambience For Map Spawner")
+VJ.AddClientConVar("VJ_RECB_MapSpawner_Ambience", 1, "Ambience For Map Spawner")
 VJ.AddClientConVar("VJ_RECB_MapSpawner_MusicVolume", 50, "Adjust Music Volume For Map Spawner")
 VJ.AddClientConVar("VJ_RECB_MapSpawner_AmbienceVolume", 30, "Adjust Ambience Volume For Map Spawner")
 VJ.AddConVar("VJ_RECB_MapSpawner_Enabled", 1, bit_bor(FCVAR_ARCHIVE, FCVAR_NOTIFY))

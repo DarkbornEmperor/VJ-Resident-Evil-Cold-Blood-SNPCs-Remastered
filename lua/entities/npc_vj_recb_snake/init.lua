@@ -16,8 +16,6 @@ ENT.HasMeleeAttack = true
 ENT.MeleeAttackDamageType = DMG_POISON
 ENT.TimeUntilMeleeAttackDamage = false
 ENT.MeleeAttackDamage = 10
-ENT.MeleeAttackDistance = 15
-ENT.MeleeAttackDamageDistance = 40
 ENT.HasDeathAnimation = true
 ENT.AnimTbl_Death = ACT_DIESIMPLE
 ENT.DeathAnimationDecreaseLengthAmount = -1
@@ -69,9 +67,14 @@ function ENT:Init()
     self:Snake_Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:MeleeAttackTraceDirection()
+    return self:GetForward()
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnDeath(dmginfo, hitgroup, status)
     if status == "Init" then
         VJ_RECB_DeathCode(self)
+        VJ_RECB_StaticCorpseCheck(self)
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
