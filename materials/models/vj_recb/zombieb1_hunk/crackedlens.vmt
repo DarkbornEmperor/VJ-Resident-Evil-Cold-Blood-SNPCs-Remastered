@@ -1,5 +1,5 @@
 "VertexlitGeneric"
 {
-	"$basetexture" "models/vj_recb/zombieb1_hunk/crackedlens"
+    "$basetexture" "models/vj_recb/zombieb1_hunk/crackedlens"
     "$alphatest" "1"
 }

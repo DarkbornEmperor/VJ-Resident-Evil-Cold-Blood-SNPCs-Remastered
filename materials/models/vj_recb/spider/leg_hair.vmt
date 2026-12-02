@@ -1,5 +1,5 @@
 "VertexLitGeneric"
 {
-	"$basetexture" "models/vj_recb/spider/leg_hair"
+    "$basetexture" "models/vj_recb/spider/leg_hair"
     "$alphatest" "1"
 }

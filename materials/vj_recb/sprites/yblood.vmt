@@ -1,6 +1,6 @@
 "UnlitGeneric"
 {
-	"$nolod" 1
-	"$translucent" 1
-	"$basetexture" "vj_recb/sprites/yblood"
+    "$nolod" "1"
+    "$translucent" "1"
+    "$basetexture" "vj_recb/sprites/yblood"
 }

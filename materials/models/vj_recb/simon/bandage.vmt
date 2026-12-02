@@ -1,5 +1,5 @@
 "VertexlitGeneric"
 {
-	"$basetexture" "models/vj_recb/simon/bandage"
+    "$basetexture" "models/vj_recb/simon/bandage"
     "$alphatest" "1"
 }

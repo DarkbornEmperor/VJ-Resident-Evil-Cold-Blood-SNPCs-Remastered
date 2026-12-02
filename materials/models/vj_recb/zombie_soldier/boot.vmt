@@ -1,4 +1,4 @@
 "VertexlitGeneric"
 {
-	"$basetexture" "models/vj_recb/zombie_soldier/boot"
+    "$basetexture" "models/vj_recb/zombie_soldier/boot"
 }

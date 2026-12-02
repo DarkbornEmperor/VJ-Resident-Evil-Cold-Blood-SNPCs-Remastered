@@ -1,4 +1,4 @@
 "VertexlitGeneric"
 {
-	"$basetexture" "models/vj_recb/weapons/hammer/hammer_map"
+    "$basetexture" "models/vj_recb/weapons/hammer/hammer_map"
 }

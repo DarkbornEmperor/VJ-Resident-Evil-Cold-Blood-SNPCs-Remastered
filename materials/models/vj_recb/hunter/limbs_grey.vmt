@@ -1,4 +1,4 @@
 "VertexlitGeneric"
 {
-	"$basetexture" "models/vj_recb/hunter/limbs_grey"
+    "$basetexture" "models/vj_recb/hunter/limbs_grey"
 }

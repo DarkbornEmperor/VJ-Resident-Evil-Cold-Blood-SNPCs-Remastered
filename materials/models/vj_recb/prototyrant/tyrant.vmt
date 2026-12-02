@@ -1,5 +1,5 @@
 "VertexlitGeneric"
 {
-	"$basetexture" "models/vj_recb/prototyrant/tyrant"
+    "$basetexture" "models/vj_recb/prototyrant/tyrant"
                 "$model" 1
 }
