@@ -23,7 +23,7 @@ ENT.DeathAnimationDecreaseLengthAmount = -1
 ENT.DeathCorpseEntityClass = "prop_vj_animatable"
 ENT.HasExtraMeleeAttackSounds = true
 ENT.DisableFootStepSoundTimer = true
-ENT.MainSoundPitch = 100
+ENT.MainSoundPitch = VJ.SET(95,105)
 ENT.ControllerParams = {
     CameraMode = 1,
     ThirdP_Offset = Vector(40, 25, -50),
@@ -394,7 +394,6 @@ function ENT:OnMeleeAttackExecute(status, ent, isProp)
                 self.Zombie_CurEnt = ent
                 if ent:IsPlayer() or (ent.IsVJBaseSNPC && ent.MovementType == VJ_MOVETYPE_GROUND && !ent.VJ_ID_Boss && !ent.IsVJBaseSNPC_Tank) or (ent:IsNPC() or ent:IsNextBot() && !ent.IsVJBaseSNPC && ent:GetMoveType(MOVETYPE_STEP)) then
                     self:Grapple()
-                    PrintMessage(HUD_PRINTCENTER, "HELP")
                 end
             end
         end
@@ -506,55 +505,55 @@ function ENT:OnDamaged(dmginfo, hitgroup, status)
                     end
                 end)
             end)
-            if GetConVar("VJ_RECB_Dismember"):GetInt() == 0 then return end
-            if !self.Zombie_Crippled then
-                local legs = {6,7}
-                if VJ.HasValue(legs, hitgroup) && self.Zombie_LLegBG != false && self.Zombie_RLegBG != false then
-                    self.Zombie_LegHealth = self.Zombie_LegHealth - dmginfo:GetDamage()
-                    if self.Zombie_LegHealth <= 0 && self:Health() > 0 then
-                        self.Zombie_Crippled = true
-                        if hitgroup == HITGROUP_LEFTLEG or hitgroup == HITGROUP_RIGHTLEG then
-                            self:Dismember(hitgroup)
-                        end
-                        self:PlayAnim(ACT_FLINCH_PHYSICS, true, false)
-                        self:Cripple()
+        end
+        if GetConVar("VJ_RECB_Dismember"):GetInt() == 0 then return end
+        if !self.Zombie_Crippled then
+            local legs = {6,7}
+            if VJ.HasValue(legs, hitgroup) && self.Zombie_LLegBG != false && self.Zombie_RLegBG != false then
+                self.Zombie_LegHealth = self.Zombie_LegHealth - dmginfo:GetDamage()
+                if self.Zombie_LegHealth <= 0 && self:Health() > 0 then
+                    self.Zombie_Crippled = true
+                    if hitgroup == HITGROUP_LEFTLEG or hitgroup == HITGROUP_RIGHTLEG then
+                        self:Dismember(hitgroup)
                     end
+                    self:PlayAnim(ACT_FLINCH_PHYSICS, true, false)
+                    self:Cripple()
                 end
             end
-            local myHP = self:Health()
-            local myMDL = self:GetModel()
-            local head = {1} -- Head
-            local chest = {2} -- Chest
-            local lArm = {4} -- Left Arm
-            local rArm = {5} -- Right Arm
-            if VJ.HasValue(head, hitgroup) && self.Zombie_HeadBG != false && (myMDL == "models/vj_recb/b2/zombie.mdl" or myMDL == "models/vj_recb/b3/zombie_researcher.mdl") then
-                self.Zombie_HeadHealth = self.Zombie_HeadHealth - dmginfo:GetDamage()
-                if !self.Zombie_Head_Damaged && hitgroup == HITGROUP_HEAD && self.Zombie_HeadHealth <= 0 && myHP > 0 then
-                    self.Zombie_Head_Damaged = true
-                    dmginfo:SetDamageCustom(VJ.DMG_FORCE_FLINCH)
-                    self:Dismember(hitgroup)
-                end
-            elseif VJ.HasValue(chest, hitgroup) && self.Zombie_ChestBG != false then
-                self.Zombie_ChestHealth = self.Zombie_ChestHealth - dmginfo:GetDamage()
-                if !self.Zombie_Chest_Damaged && hitgroup == HITGROUP_CHEST && self.Zombie_ChestHealth <= 0 && myHP > 0 then
-                    self.Zombie_Chest_Damaged = true
-                    dmginfo:SetDamageCustom(VJ.DMG_FORCE_FLINCH)
-                    self:Dismember(hitgroup)
-                end
-            elseif VJ.HasValue(lArm, hitgroup) && self.Zombie_LArmBG != false then
-                self.Zombie_LArmHealth = self.Zombie_LArmHealth - dmginfo:GetDamage()
-                if !self.Zombie_LArm_Damaged && hitgroup == HITGROUP_LEFTARM && self.Zombie_LArmHealth <= 0 && myHP > 0 then
-                    self.Zombie_LArm_Damaged = true
-                    dmginfo:SetDamageCustom(VJ.DMG_FORCE_FLINCH)
-                    self:Dismember(hitgroup)
-                end
-            elseif VJ.HasValue(rArm, hitgroup) && self.Zombie_RArmBG != false then
-                self.Zombie_RArmHealth = self.Zombie_RArmHealth - dmginfo:GetDamage()
-                if !self.Zombie_RArm_Damaged && hitgroup == HITGROUP_RIGHTARM && self.Zombie_RArmHealth <= 0 && myHP > 0 then
-                    self.Zombie_RArm_Damaged = true
-                    dmginfo:SetDamageCustom(VJ.DMG_FORCE_FLINCH)
-                    self:Dismember(hitgroup)
-                end
+        end
+        local myHP = self:Health()
+        local myMDL = self:GetModel()
+        local head = {1} -- Head
+        local chest = {2} -- Chest
+        local lArm = {4} -- Left Arm
+        local rArm = {5} -- Right Arm
+        if VJ.HasValue(head, hitgroup) && self.Zombie_HeadBG != false && (myMDL == "models/vj_recb/b2/zombie.mdl" or myMDL == "models/vj_recb/b3/zombie_researcher.mdl") then
+            self.Zombie_HeadHealth = self.Zombie_HeadHealth - dmginfo:GetDamage()
+            if !self.Zombie_Head_Damaged && hitgroup == HITGROUP_HEAD && self.Zombie_HeadHealth <= 0 && myHP > 0 then
+                self.Zombie_Head_Damaged = true
+                dmginfo:SetDamageCustom(VJ.DMG_FORCE_FLINCH)
+                self:Dismember(hitgroup)
+            end
+        elseif VJ.HasValue(chest, hitgroup) && self.Zombie_ChestBG != false then
+            self.Zombie_ChestHealth = self.Zombie_ChestHealth - dmginfo:GetDamage()
+            if !self.Zombie_Chest_Damaged && hitgroup == HITGROUP_CHEST && self.Zombie_ChestHealth <= 0 && myHP > 0 then
+                self.Zombie_Chest_Damaged = true
+                dmginfo:SetDamageCustom(VJ.DMG_FORCE_FLINCH)
+                self:Dismember(hitgroup)
+            end
+        elseif VJ.HasValue(lArm, hitgroup) && self.Zombie_LArmBG != false then
+            self.Zombie_LArmHealth = self.Zombie_LArmHealth - dmginfo:GetDamage()
+            if !self.Zombie_LArm_Damaged && hitgroup == HITGROUP_LEFTARM && self.Zombie_LArmHealth <= 0 && myHP > 0 then
+                self.Zombie_LArm_Damaged = true
+                dmginfo:SetDamageCustom(VJ.DMG_FORCE_FLINCH)
+                self:Dismember(hitgroup)
+            end
+        elseif VJ.HasValue(rArm, hitgroup) && self.Zombie_RArmBG != false then
+            self.Zombie_RArmHealth = self.Zombie_RArmHealth - dmginfo:GetDamage()
+            if !self.Zombie_RArm_Damaged && hitgroup == HITGROUP_RIGHTARM && self.Zombie_RArmHealth <= 0 && myHP > 0 then
+                self.Zombie_RArm_Damaged = true
+                dmginfo:SetDamageCustom(VJ.DMG_FORCE_FLINCH)
+                self:Dismember(hitgroup)
             end
         end
     end
@@ -634,14 +633,7 @@ local deathBeta = {ACT_DIESIMPLE, ACT_DIEFORWARD, ACT_DIE_GUTSHOT}
 local deathDef = {ACT_DIESIMPLE, ACT_DIEBACKWARD, ACT_DIEFORWARD, ACT_DIEVIOLENT, ACT_DIE_CHESTSHOT, ACT_DIE_GUTSHOT, ACT_DIE_BACKSHOT}
 --
 function ENT:OnDeath(dmginfo, hitgroup, status)
-    if status == "Init" && self.MovementType == VJ_MOVETYPE_STATIONARY then
-        self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
-    end
-    if status == "Init" then
-        self:ResetGrapple()
-        VJ_RECB_DeathCode(self)
-        VJ_RECB_StaticCorpseCheck(self)
-    elseif status == "DeathAnim" then
+    if status == "DeathAnim" then
         if hitgroup == HITGROUP_HEAD then
             self.AnimTbl_Death = deathHead
         elseif self.Zombie_IsBeta then
@@ -653,6 +645,13 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
             self.AnimTbl_Death = ACT_DIE_BACKSIDE
         elseif self.Zombie_HasBeenKnocked then
             self.AnimTbl_Death = ACT_DIE_FRONTSIDE
+        end
+    elseif status == "Init" then
+        self:ResetGrapple()
+        VJ_RECB_DeathCode(self)
+        VJ_RECB_StaticCorpseCheck(self)
+        if self.MovementType == VJ_MOVETYPE_STATIONARY then
+            self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
         end
         if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
         if math_random(1,2) == 1 && self.Zombie_CanTorsoGib && !self.Zombie_TorsoGibbed && !self.Zombie_HasBeenKnocked && !self.Zombie_Crippled && (dmginfo:IsExplosionDamage() or (dmginfo:IsDamageType(DMG_SLASH) && dmginfo:GetDamageForce():Length() > 800)) then
@@ -718,40 +717,40 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
                 self:SetBodygroup(7,0)
             end
             self:SetBodygroup(self.Zombie_HeadBG, self.Zombie_HeadBGGib)
-            self:RemoveAllDecals()
 
+            local myMDL = self:GetModel()
         elseif hitgroup == HITGROUP_CHEST then
             if !self.Zombie_IsBeta && !self.Zombie_Chest_Damaged && self.Zombie_ChestBG != false then
                 self:Dismember(hitgroup)
-            elseif self.Zombie_IsBeta then
+            elseif self.Zombie_IsBeta && myMDL != "models/vj_recb/b1/zombie_hunk.mdl" then
                 self:SetBodygroup(0,4)
                 self:Dismember(hitgroup)
             end
         elseif hitgroup == HITGROUP_LEFTARM then
             if !self.Zombie_IsBeta && !self.Zombie_LArm_Damaged && self.Zombie_LArmBG != false then
                 self:Dismember(hitgroup)
-            elseif self.Zombie_IsBeta then
+            elseif self.Zombie_IsBeta && myMDL != "models/vj_recb/b1/zombie_hunk.mdl" then
                 self:SetBodygroup(0,6)
                 self:Dismember(hitgroup)
             end
         elseif hitgroup == HITGROUP_RIGHTARM then
             if !self.Zombie_IsBeta && !self.Zombie_RArm_Damaged && self.Zombie_RArmBG != false then
                 self:Dismember(hitgroup)
-            elseif self.Zombie_IsBeta then
+            elseif self.Zombie_IsBeta && myMDL != "models/vj_recb/b1/zombie_hunk.mdl" then
                 self:SetBodygroup(0,7)
                 self:Dismember(hitgroup)
             end
         elseif hitgroup == HITGROUP_LEFTLEG then
             if !self.Zombie_IsBeta && !self.Zombie_Crippled && self.Zombie_LLegBG != false then
                 self:Dismember(hitgroup)
-            elseif self.Zombie_IsBeta then
+            elseif self.Zombie_IsBeta && myMDL != "models/vj_recb/b1/zombie_hunk.mdl" then
                 self:SetBodygroup(0,3)
                 self:Dismember(hitgroup)
             end
         elseif hitgroup == HITGROUP_RIGHTLEG then
             if !self.Zombie_IsBeta && !self.Zombie_Crippled && self.Zombie_RLegBG != false then
                 self:Dismember(hitgroup)
-            elseif self.Zombie_IsBeta then
+            elseif self.Zombie_IsBeta && myMDL != "models/vj_recb/b1/zombie_hunk.mdl" then
                 self:SetBodygroup(0,2)
                 self:Dismember(hitgroup)
             end

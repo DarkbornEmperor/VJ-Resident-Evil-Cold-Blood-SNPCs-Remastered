@@ -27,8 +27,8 @@ ENT.HasLeapAttack = true
 ENT.LeapAttackDamage = 36
 ENT.AnimTbl_LeapAttack = ACT_RANGE_ATTACK1
 ENT.LeapAttackDamageDistance = 60
-ENT.TimeUntilLeapAttackDamage = 0.8
-ENT.TimeUntilLeapAttackVelocity = 0.8
+ENT.TimeUntilLeapAttackDamage = 0.4
+ENT.TimeUntilLeapAttackVelocity = 0.4
 ENT.NextLeapAttackTime = 8
 ENT.LeapAttackExtraTimers = {1, 1.2, 1.4, 1.6}
 ENT.LeapAttackStopOnHit = true
@@ -40,12 +40,31 @@ ENT.DeathAnimationDecreaseLengthAmount = -1
 ENT.DeathCorpseEntityClass = "prop_vj_animatable"
 ENT.HasExtraMeleeAttackSounds = true
 ENT.DisableFootStepSoundTimer = true
-ENT.MainSoundPitch = 100
+ENT.MainSoundPitch = VJ.SET(95,105)
 ENT.ControllerParams = {
     CameraMode = 1,
     ThirdP_Offset = Vector(30, 25, -35),
     FirstP_Bone = "Bip01 Head",
     FirstP_Offset = Vector(0, 0, 5)
+}
+ENT.SoundTbl_FootStep = {
+    "vj_recb/hunter/hu_runleft.wav",
+    "vj_recb/hunter/hu_runright.wav"
+}
+ENT.SoundTbl_MeleeAttackExtra =
+    "vj_recb/hunter/hu_clawhit.wav"
+
+ENT.SoundTbl_MeleeAttackMiss =
+    "vj_recb/hunter/hu_slash.wav"
+
+ENT.SoundTbl_LeapAttackDamage =
+    "vj_recb/hunter/hu_clawhit.wav"
+
+ENT.SoundTbl_Impact = {
+    "vj_recb/shared/hit_flesh1.wav",
+    "vj_recb/shared/hit_flesh2.wav",
+    "vj_recb/shared/hit_flesh3.wav",
+    "vj_recb/shared/hit_flesh4.wav"
 }
 local math_random = math.random
 ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -60,10 +79,6 @@ function ENT:OnInput(key, activator, caller, data)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Hunter_Init()
-    self.SoundTbl_FootStep = {
-        "vj_recb/hunter/hu_runleft.wav",
-        "vj_recb/hunter/hu_runright.wav"
-    }
     self.SoundTbl_Idle = {
         "vj_recb/hunter/hu_idle1.wav",
         "vj_recb/hunter/hu_idle2.wav",
@@ -78,30 +93,14 @@ function ENT:Hunter_Init()
     self.SoundTbl_BeforeMeleeAttack =
         "vj_recb/hunter/hu_alert.wav"
 
-    self.SoundTbl_MeleeAttackExtra =
-        "vj_recb/hunter/hu_clawhit.wav"
-
-    self.SoundTbl_MeleeAttackMiss =
-        "vj_recb/hunter/hu_slash.wav"
-
     self.SoundTbl_LeapAttackJump =
         "vj_recb/hunter/hu_jump.wav"
-
-    self.SoundTbl_LeapAttackDamage =
-        "vj_recb/hunter/hu_clawhit.wav"
 
     self.SoundTbl_Pain =
         "vj_recb/hunter/hu_pain.wav"
 
     self.SoundTbl_Death =
         "vj_recb/hunter/hu_die.wav"
-
-    self.SoundTbl_Impact = {
-        "vj_recb/shared/hit_flesh1.wav",
-        "vj_recb/shared/hit_flesh2.wav",
-        "vj_recb/shared/hit_flesh3.wav",
-        "vj_recb/shared/hit_flesh4.wav"
-    }
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
@@ -124,18 +123,27 @@ function ENT:OnLeapAttack(status, enemy)
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+local deathHead = {ACT_DIE_HEADSHOT, ACT_DIE_GUTSHOT}
+local deathDef = {ACT_DIEBACKWARD, ACT_DIEFORWARD, ACT_DIESIMPLE}
+--
 function ENT:OnDeath(dmginfo, hitgroup, status)
-    if status == "Init" then
+    if status == "DeathAnim" && self:GetModel() != "models/vj_recb/b3/hunter.mdl" then
+        if hitgroup == HITGROUP_HEAD then
+            self.AnimTbl_Death = deathHead
+        else
+            self.AnimTbl_Death = deathDef
+        end
+    elseif status == "Init" then
         VJ_RECB_DeathCode(self)
         VJ_RECB_StaticCorpseCheck(self)
-        if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
+        local myMDL = self:GetModel()
+        if GetConVar("VJ_RECB_Gib"):GetInt() == 0 or myMDL == "models/vj_recb/b1/hunter.mdl" or myMDL == "models/vj_recb/b3/hunter.mdl" then return end
         if dmginfo:GetDamageForce():Length() < 800 then return end
         if hitgroup == HITGROUP_HEAD then
             self.HasDeathSounds = false
             ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, self:GetAngles())
             VJ.EmitSound(self, "vj_recb/zombie/zom_headburst.wav", 75, 100)
             self:SetBodygroup(0,1)
-            self:RemoveAllDecals()
 
             /*if self.HasGibOnDeathEffects then
                 local bloodEffect = ents.Create("info_particle_system")
@@ -149,12 +157,6 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
                 bloodEffect:Fire("Start", nil, 0)
                 bloodEffect:Fire("Kill", nil, 5)
             end*/
-        end
-    elseif status == "DeathAnim" then
-        if hitgroup == HITGROUP_HEAD then
-            self.AnimTbl_Death = {ACT_DIE_GUTSHOT, ACT_DIE_HEADSHOT}
-        else
-            self.AnimTbl_Death = {ACT_DIEBACKWARD, ACT_DIEFORWARD, ACT_DIESIMPLE}
         end
     end
 end

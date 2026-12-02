@@ -32,12 +32,36 @@ ENT.DeathAnimationDecreaseLengthAmount = -1
 ENT.DeathCorpseEntityClass = "prop_vj_animatable"
 ENT.HasExtraMeleeAttackSounds = true
 ENT.DisableFootStepSoundTimer = true
-ENT.MainSoundPitch = 100
+ENT.MainSoundPitch = VJ.SET(95,105)
 ENT.ControllerParams = {
     CameraMode = 1,
     ThirdP_Offset = Vector(30, 25, -30),
     FirstP_Bone = "Bone08",
     FirstP_Offset = Vector(0, 0, 5)
+}
+ENT.SoundTbl_FootStep = {
+    "vj_recb/cerberus/cer_run.wav",
+    "vj_recb/cerberus/cer_run2.wav"
+}
+ENT.SoundTbl_MeleeAttackExtra =
+    "vj_recb/cerberus/Bite.wav"
+
+ENT.SoundTbl_MeleeAttackMiss = {
+    "vj_recb/shared/claw_miss1.wav",
+    "vj_recb/shared/claw_miss2.wav"
+}
+ENT.SoundTbl_LeapAttackDamage =
+    "vj_recb/cerberus/Bite.wav"
+
+ENT.SoundTbl_LeapAttackDamageMiss = {
+    "vj_recb/shared/claw_miss1.wav",
+    "vj_recb/shared/claw_miss2.wav"
+}
+ENT.SoundTbl_Impact = {
+    "vj_recb/shared/hit_flesh1.wav",
+    "vj_recb/shared/hit_flesh2.wav",
+    "vj_recb/shared/hit_flesh3.wav",
+    "vj_recb/shared/hit_flesh4.wav"
 }
 -- Custom
 ENT.Cerberus_Sleeping = false
@@ -58,10 +82,6 @@ function ENT:OnInput(key, activator, caller, data)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Cerberus_Init()
-    self.SoundTbl_FootStep = {
-        "vj_recb/cerberus/cer_run.wav",
-        "vj_recb/cerberus/cer_run2.wav"
-    }
     self.SoundTbl_Idle =
         "vj_recb/cerberus/cer_growl.wav"
 
@@ -72,14 +92,8 @@ function ENT:Cerberus_Init()
     self.SoundTbl_BeforeMeleeAttack =
         "vj_recb/cerberus/cer_bite.wav"
 
-    self.SoundTbl_MeleeAttackExtra =
-        "vj_recb/cerberus/Bite.wav"
-
     self.SoundTbl_LeapAttackJump =
         "vj_recb/cerberus/cer_jump.wav"
-
-    self.SoundTbl_LeapAttackDamage =
-        "vj_recb/cerberus/Bite.wav"
 
     self.SoundTbl_CallForHelp =
         "vj_recb/cerberus/cer_howl.wav"
@@ -90,13 +104,6 @@ function ENT:Cerberus_Init()
     }
     self.SoundTbl_Death =
         "vj_recb/cerberus/cer_die.wav"
-
-    self.SoundTbl_Impact = {
-        "vj_recb/shared/hit_flesh1.wav",
-        "vj_recb/shared/hit_flesh2.wav",
-        "vj_recb/shared/hit_flesh3.wav",
-        "vj_recb/shared/hit_flesh4.wav"
-    }
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
@@ -163,7 +170,6 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
     if status == "Init" then
         VJ_RECB_DeathCode(self)
         VJ_RECB_StaticCorpseCheck(self)
-    elseif status == "DeathAnim" then
         if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
         if dmginfo:GetDamageForce():Length() < 800 then return end
         if hitgroup == HITGROUP_HEAD then
@@ -175,7 +181,6 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
             else
                 self:SetBodygroup(0,1)
             end
-            self:RemoveAllDecals()
 
             /*if self.HasGibOnDeathEffects then
                 local bloodEffect = ents.Create("info_particle_system")

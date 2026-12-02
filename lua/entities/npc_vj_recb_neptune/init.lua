@@ -31,12 +31,22 @@ ENT.DeathAnimationDecreaseLengthAmount = -1
 ENT.DeathCorpseEntityClass = "prop_vj_animatable"
 ENT.HasExtraMeleeAttackSounds = true
 ENT.DisableFootStepSoundTimer = true
-ENT.MainSoundPitch = 100
+ENT.MainSoundPitch = VJ.SET(95,105)
+ENT.BreathSoundPitch = false
 ENT.ControllerParams = {
     CameraMode = 1,
     ThirdP_Offset = Vector(20, 30, -60),
     FirstP_Bone = "Bip01 Head",
     FirstP_Offset = Vector(0, 0, 5)
+}
+ENT.SoundTbl_MeleeAttackExtra =
+    "vj_recb/shark/shark_bite.wav"
+
+ENT.SoundTbl_Impact = {
+    "vj_recb/shared/hit_flesh1.wav",
+    "vj_recb/shared/hit_flesh2.wav",
+    "vj_recb/shared/hit_flesh3.wav",
+    "vj_recb/shared/hit_flesh4.wav"
 }
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnInput(key, activator, caller, data)
@@ -55,21 +65,11 @@ function ENT:Neptune_Init()
     self.SoundTbl_BeforeMeleeAttack =
         "vj_recb/shark/Shark_attack.wav"
 
-    self.SoundTbl_MeleeAttackExtra =
-        "vj_recb/shark/shark_bite.wav"
-
     self.SoundTbl_Pain =
         "vj_recb/shark/Shark_pain.wav"
 
     self.SoundTbl_Death =
         "vj_recb/shark/Shark_death.wav"
-
-    self.SoundTbl_Impact = {
-        "vj_recb/shared/hit_flesh1.wav",
-        "vj_recb/shared/hit_flesh2.wav",
-        "vj_recb/shared/hit_flesh3.wav",
-        "vj_recb/shared/hit_flesh4.wav"
-    }
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()

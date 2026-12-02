@@ -16,26 +16,22 @@ ENT.BloodDecal = "VJ_RECB_Blood_Yellow"
 ENT.HullType = HULL_TINY
 ENT.HasMeleeAttack = false
 ENT.DisableFootStepSoundTimer = true
-ENT.MainSoundPitch = 100
+ENT.MainSoundPitch = VJ.SET(95,105)
 ENT.ControllerParams = {
     CameraMode = 1,
     ThirdP_Offset = Vector(40, 20, -50),
     FirstP_Bone = "Joint 18",
     FirstP_Offset = Vector(0, 0, 5)
 }
----------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:BabySpider_Init()
-    self.SoundTbl_Impact = {
+ENT.SoundTbl_Impact = {
     "vj_recb/shared/hit_flesh1.wav",
     "vj_recb/shared/hit_flesh2.wav",
     "vj_recb/shared/hit_flesh3.wav",
     "vj_recb/shared/hit_flesh4.wav"
 }
-end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
     self:SetCollisionBounds(Vector(2, 2, 2), Vector(-2, -2, 0))
-    self:BabySpider_Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:CustomOnTouch(ent)

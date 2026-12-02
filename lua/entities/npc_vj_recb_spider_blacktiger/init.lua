@@ -18,35 +18,15 @@ ENT.HasSoundTrack = true
     FirstP_Bone = "Joint 15",
     FirstP_Offset = Vector(0, 0, 5)
 }
+ENT.SoundTbl_SoundTrack =
+    "vj_recb/mapspawner/spidersrevenge.wav"
+
 local math_random = math.random
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:PreInit()
     if GetConVar("VJ_RECB_BossMusic"):GetInt() == 0 then
         self.HasSoundTrack = false
     end
-end
----------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:Spider_Init()
-    self.SoundTbl_MeleeAttackExtra = {
-        "vj_recb/spider/spider_bite.wav",
-        "vj_recb/spider/spider_bite2.wav"
-    }
-    self.SoundTbl_MeleeAttackMiss = {
-        "vj_recb/shared/claw_miss1.wav",
-        "vj_recb/shared/claw_miss2.wav"
-    }
-    self.SoundTbl_RangeAttack =
-        "vj_recb/spider/sp_spit.wav"
-
-    self.SoundTbl_Impact = {
-        "vj_recb/shared/hit_flesh1.wav",
-        "vj_recb/shared/hit_flesh2.wav",
-        "vj_recb/shared/hit_flesh3.wav",
-        "vj_recb/shared/hit_flesh4.wav"
-    }
-    self.SoundTbl_SoundTrack =
-        "vj_recb/mapspawner/spidersrevenge.wav"
-
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()

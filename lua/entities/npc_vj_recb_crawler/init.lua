@@ -23,12 +23,28 @@ ENT.DeathAnimationDecreaseLengthAmount = -1
 ENT.DeathCorpseEntityClass = "prop_vj_animatable"
 ENT.HasExtraMeleeAttackSounds = true
 ENT.DisableFootStepSoundTimer = true
-ENT.MainSoundPitch = 100
+ENT.MainSoundPitch = VJ.SET(95,105)
 ENT.ControllerParams = {
     CameraMode = 1,
     ThirdP_Offset = Vector(40, 25, -50),
     FirstP_Bone = "Bip01 Head",
     FirstP_Offset = Vector(0, 0, 5)
+}
+ENT.SoundTbl_FootStep =
+    "vj_recb/crawler/crawler_walk.wav"
+
+ENT.SoundTbl_MeleeAttackExtra =
+    "vj_recb/crawler/crawler_bite.wav"
+
+ENT.SoundTbl_MeleeAttackMiss = {
+    "vj_recb/shared/claw_miss1.wav",
+    "vj_recb/shared/claw_miss2.wav"
+}
+ENT.SoundTbl_Impact = {
+    "vj_recb/shared/hit_flesh1.wav",
+    "vj_recb/shared/hit_flesh2.wav",
+    "vj_recb/shared/hit_flesh3.wav",
+    "vj_recb/shared/hit_flesh4.wav"
 }
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnInput(key, activator, caller, data)
@@ -42,31 +58,14 @@ function ENT:OnInput(key, activator, caller, data)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Crawler_Init()
-    self.SoundTbl_FootStep =
-        "vj_recb/crawler/crawler_walk.wav"
-
     self.SoundTbl_Idle =
         "vj_recb/crawler/crawler_idle.wav"
 
     self.SoundTbl_BeforeMeleeAttack =
         "vj_recb/crawler/crawler_attack.wav"
 
-    self.SoundTbl_MeleeAttackExtra =
-        "vj_recb/crawler/crawler_bite.wav"
-
-    self.SoundTbl_MeleeAttackMiss = {
-        "vj_recb/shared/claw_miss1.wav",
-        "vj_recb/shared/claw_miss2.wav"
-    }
     self.SoundTbl_Pain =
         "vj_recb/crawler/crawler_pain.wav"
-
-    self.SoundTbl_Impact = {
-        "vj_recb/shared/hit_flesh1.wav",
-        "vj_recb/shared/hit_flesh2.wav",
-        "vj_recb/shared/hit_flesh3.wav",
-        "vj_recb/shared/hit_flesh4.wav"
-    }
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()

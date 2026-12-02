@@ -23,7 +23,8 @@ ENT.DeathCorpseEntityClass = "prop_vj_animatable"
 ENT.HasExtraMeleeAttackSounds = true
 ENT.DisableFootStepSoundTimer = true
 ENT.BreathSoundLevel = 75
-ENT.MainSoundPitch = 100
+ENT.MainSoundPitch = VJ.SET(95,105)
+ENT.BreathSoundPitch = false
 ENT.ControllerParams = {
     CameraMode = 1,
     ThirdP_Offset = Vector(40, 25, -50),
@@ -46,15 +47,15 @@ ENT.SoundTbl_Impact = {
     "vj_recb/shared/hit_flesh4.wav"
 }
 -- Custom
-ENT.Zombie_HeadHealth = 20
-ENT.Zombie_ChestHealth = 30
-ENT.Zombie_RArmHealth = 15
-ENT.Zombie_LArmHealth = 15
-ENT.Zombie_LegHealth = 15
-ENT.Zombie_Head_Damaged = false
-ENT.Zombie_Chest_Damaged = false
-ENT.Zombie_RArm_Damaged = false
-ENT.Zombie_LArm_Damaged = false
+ENT.CrimsonHead_HeadHealth = 20
+ENT.CrimsonHead_ChestHealth = 30
+ENT.CrimsonHead_RArmHealth = 15
+ENT.CrimsonHead_LArmHealth = 15
+ENT.CrimsonHead_LegHealth = 15
+ENT.CrimsonHead_Head_Damaged = false
+ENT.CrimsonHead_Chest_Damaged = false
+ENT.CrimsonHead_RArm_Damaged = false
+ENT.CrimsonHead_LArm_Damaged = false
 
 local math_random = math.random
 ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -74,10 +75,10 @@ end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
     self:ZombieVoices()
-    self:Zombie_Init()
+    self:CrimsonHead_Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:Zombie_Init()
+function ENT:CrimsonHead_Init()
     local zombieSkin = math_random(1,2)
     if zombieSkin == 1 then
         self:SetSkin(math_random(0,3))
@@ -221,17 +222,17 @@ local deathHead = {ACT_DIE_HEADSHOT, ACT_DIE_GUTSHOT}
 local deathDef = {ACT_DIESIMPLE, ACT_DIEBACKWARD, ACT_DIEFORWARD, ACT_DIEVIOLENT, ACT_DIE_CHESTSHOT, ACT_DIE_GUTSHOT, ACT_DIE_BACKSHOT}
 --
 function ENT:OnDeath(dmginfo, hitgroup, status)
-    if status == "Init" then
-        VJ_RECB_DeathCode(self)
-        VJ_RECB_StaticCorpseCheck(self)
-        if self.MovementType == VJ_MOVETYPE_STATIONARY then
-            self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
-        end
-    elseif status == "DeathAnim" then
+    if status == "DeathAnim" then
         if hitgroup == HITGROUP_HEAD then
             self.AnimTbl_Death = deathHead
         else
             self.AnimTbl_Death = deathDef
+        end
+    elseif status == "Init" then
+        VJ_RECB_DeathCode(self)
+        VJ_RECB_StaticCorpseCheck(self)
+        if self.MovementType == VJ_MOVETYPE_STATIONARY then
+            self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
         end
         if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
         if dmginfo:GetDamageForce():Length() < 800 then return end
@@ -246,7 +247,6 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
                 self:SetBodygroup(7,0)
                 self:SetBodygroup(1,3)
             end
-            self:RemoveAllDecals()
 
         elseif hitgroup == HITGROUP_CHEST then
             if !self.CrimsonHead_Chest_Damaged then

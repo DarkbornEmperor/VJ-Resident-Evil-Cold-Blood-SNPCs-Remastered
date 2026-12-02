@@ -15,11 +15,11 @@ ENT.LeapAttackDamageDistance = 50
 ENT.LeapAttackDamage = 15
 ENT.LeapAttackExtraTimers = {0.6, 0.8, 1}
 ENT.LeapAttackStopOnHit = true
-ENT.LeapAttackVelocityForward = 100
-ENT.LeapAttackVelocityUp = 100
 ENT.LeapAttackMaxDistance = 200
 ENT.LeapAttackMinDistance = 1
 ENT.AnimTbl_Death = "die_start"
+ENT.SoundTbl_LeapAttackDamage =
+    "vj_recb/cerberus/b3/dog_eat.wav"
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Cerberus_Init()
     self.SoundTbl_FootStep =
@@ -35,9 +35,6 @@ function ENT:Cerberus_Init()
     self.SoundTbl_LeapAttackJump =
         "vj_recb/cerberus/b3/dog_attack.wav"
 
-    self.SoundTbl_LeapAttackDamage =
-        "vj_recb/cerberus/b3/dog_eat.wav"
-
     self.SoundTbl_CallForHelp =
         "vj_recb/cerberus/b3/dog_howl.wav"
 
@@ -46,13 +43,6 @@ function ENT:Cerberus_Init()
 
     self.SoundTbl_Death =
         "vj_recb/cerberus/b3/dog_die.wav"
-
-    self.SoundTbl_Impact = {
-        "vj_recb/shared/hit_flesh1.wav",
-        "vj_recb/shared/hit_flesh2.wav",
-        "vj_recb/shared/hit_flesh3.wav",
-        "vj_recb/shared/hit_flesh4.wav"
-    }
 end
 -----------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnAlert(ent)
