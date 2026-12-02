@@ -147,7 +147,7 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
                 bloodEffect:Fire("Kill", nil, 5)
             end*/
         end
-    if status == "DeathAnim" then
+    elseif status == "DeathAnim" then
         if hitgroup == HITGROUP_HEAD then
             self.AnimTbl_Death = {ACT_DIE_GUTSHOT, ACT_DIE_HEADSHOT}
         else

@@ -40,7 +40,22 @@ ENT.ControllerParams = {
     FirstP_Bone = "Bip01 Head",
     FirstP_Offset = Vector(10, 0, -30),
 }
+ENT.SoundTbl_FootStep = {
+    "vj_recb/zombie/zom_crawl_leftarm.wav",
+    "vj_recb/zombie/zom_crawl_rightarm.wav"
+}
+ENT.SoundTbl_MeleeAttackExtra = {
+    "vj_recb/zombie/bite1.wav",
+    "vj_recb/zombie/bite2.wav"
+}
+ENT.SoundTbl_Impact = {
+    "vj_recb/shared/hit_flesh1.wav",
+    "vj_recb/shared/hit_flesh2.wav",
+    "vj_recb/shared/hit_flesh3.wav",
+    "vj_recb/shared/hit_flesh4.wav"
+}
 -- Custom
+ENT.Zombie_IsTorso = false
 ENT.NextBloodT = 0
 
 local CurTime = CurTime
@@ -61,28 +76,14 @@ function ENT:Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Zombie_Init()
+    if self.Zombie_IsTorso then return end
+    self:SetBodygroup(0, math_random(0,1))
     local zombieSkin = math_random(1,2)
     if zombieSkin == 1 then
         self:SetSkin(math_random(0,3))
-        self:SetBodygroup(0, math_random(0,1))
     elseif zombieSkin == 2 && math_random(1,3) == 1 then
         self:SetSkin(math_random(4,5))
-        self:SetBodygroup(7, math_random(0,1))
     end
-    self.SoundTbl_FootStep = {
-        "vj_recb/zombie/zom_crawl_leftarm.wav",
-        "vj_recb/zombie/zom_crawl_rightarm.wav"
-    }
-    self.SoundTbl_MeleeAttackExtra = {
-        "vj_recb/zombie/bite1.wav",
-        "vj_recb/zombie/bite2.wav"
-    }
-    self.SoundTbl_Impact = {
-        "vj_recb/shared/hit_flesh1.wav",
-        "vj_recb/shared/hit_flesh2.wav",
-        "vj_recb/shared/hit_flesh3.wav",
-        "vj_recb/shared/hit_flesh4.wav"
-    }
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:ZombieVoices()

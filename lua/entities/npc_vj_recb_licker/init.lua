@@ -120,6 +120,12 @@ end
 function ENT:OnDeath(dmginfo, hitgroup, status)
     if status == "Init" then
         VJ_RECB_DeathCode(self)
+    elseif status == "DeathAnim" then
+        if hitgroup == HITGROUP_HEAD then
+            self.AnimTbl_Death = ACT_DIE_HEADSHOT
+        else
+            self.AnimTbl_Death = ACT_DIESIMPLE
+        end
         if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
         if dmginfo:GetDamageForce():Length() < 800 then return end
         if hitgroup == HITGROUP_HEAD then
@@ -141,12 +147,6 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
                 bloodEffect:Fire("Start", nil, 0)
                 bloodEffect:Fire("Kill", nil, 5)
             end*/
-        end
-    elseif status == "DeathAnim" then
-        if hitgroup == HITGROUP_HEAD then
-            self.AnimTbl_Death = ACT_DIE_HEADSHOT
-        else
-            self.AnimTbl_Death = ACT_DIESIMPLE
         end
     end
 end

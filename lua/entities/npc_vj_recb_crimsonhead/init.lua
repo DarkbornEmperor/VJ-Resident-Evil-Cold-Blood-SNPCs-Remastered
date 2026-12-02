@@ -6,7 +6,7 @@ include("shared.lua")
     without the prior written consent of the author, unless otherwise indicated for stand-alone materials.
 -----------------------------------------------*/
 ENT.Model = "models/vj_recb/b2/zombie_crimsonhead.mdl"
-ENT.StartHealth =  325
+ENT.StartHealth = 325
 ENT.VJ_NPC_Class = {"CLASS_ZOMBIE", "CLASS_NEMESIS"}
 ENT.BloodColor = VJ.BLOOD_COLOR_RED
 ENT.BloodParticle = "vj_recb_blood_red"
@@ -33,6 +33,21 @@ ENT.ControllerParams = {
     ThirdP_Offset = Vector(40, 25, -50),
     FirstP_Bone = "Bip01 Head",
     FirstP_Offset = Vector(0, 0, 5)
+}
+ENT.SoundTbl_FootStep = {
+    "vj_recb/zombie/footstep1.wav",
+    "vj_recb/zombie/footstep2.wav",
+    "vj_recb/zombie/footstep3.wav"
+}
+ENT.SoundTbl_MeleeAttackMiss = {
+    "vj_recb/shared/claw_miss1.wav",
+    "vj_recb/shared/claw_miss2.wav"
+}
+ENT.SoundTbl_Impact = {
+    "vj_recb/shared/hit_flesh1.wav",
+    "vj_recb/shared/hit_flesh2.wav",
+    "vj_recb/shared/hit_flesh3.wav",
+    "vj_recb/shared/hit_flesh4.wav"
 }
 -- Custom
 ENT.HeadHealth = 20
@@ -66,7 +81,6 @@ function ENT:Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Zombie_Init()
-    self:SetBodygroup(0,1)
     local zombieSkin = math_random(1,2)
     if zombieSkin == 1 then
         self:SetSkin(math_random(0,3))
@@ -74,21 +88,6 @@ function ENT:Zombie_Init()
         self:SetSkin(math_random(4,5))
         self:SetBodygroup(7, math_random(0,1))
     end
-    self.SoundTbl_FootStep = {
-        "vj_recb/zombie/footstep1.wav",
-        "vj_recb/zombie/footstep2.wav",
-        "vj_recb/zombie/footstep3.wav"
-    }
-    self.SoundTbl_MeleeAttackMiss = {
-        "vj_recb/shared/claw_miss1.wav",
-        "vj_recb/shared/claw_miss2.wav"
-    }
-    self.SoundTbl_Impact = {
-        "vj_recb/shared/hit_flesh1.wav",
-        "vj_recb/shared/hit_flesh2.wav",
-        "vj_recb/shared/hit_flesh3.wav",
-        "vj_recb/shared/hit_flesh4.wav"
-    }
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:ZombieVoices()
@@ -145,26 +144,30 @@ function ENT:OnDamaged(dmginfo, hitgroup, status)
         local rArm = {5} -- Right Arm
         if VJ.HasValue(head, hitgroup) then
             self.HeadHealth = self.HeadHealth - dmginfo:GetDamage()
-        if !self.Head_Damaged && hitgroup == HITGROUP_HEAD && self.HeadHealth <= 0 && myHP > 0 then
-            self.Head_Damaged = true
-            self:Dismember(hitgroup)
-        end
+            if !self.Head_Damaged && hitgroup == HITGROUP_HEAD && self.HeadHealth <= 0 && myHP > 0 then
+                self.Head_Damaged = true
+                dmginfo:SetDamageCustom(VJ.DMG_FORCE_FLINCH)
+                self:Dismember(hitgroup)
+            end
         elseif VJ.HasValue(chest, hitgroup) then
             self.ChestHealth = self.ChestHealth - dmginfo:GetDamage()
-        if !self.Chest_Damaged && hitgroup == HITGROUP_CHEST && self.ChestHealth <= 0 && myHP > 0 then
-            self.Chest_Damaged = true
-            self:Dismember(hitgroup)
-        end
+            if !self.Chest_Damaged && hitgroup == HITGROUP_CHEST && self.ChestHealth <= 0 && myHP > 0 then
+                self.Chest_Damaged = true
+                dmginfo:SetDamageCustom(VJ.DMG_FORCE_FLINCH)
+                self:Dismember(hitgroup)
+            end
         elseif VJ.HasValue(lArm, hitgroup) then
             self.LArmHealth = self.LArmHealth - dmginfo:GetDamage()
-        if !self.LArm_Damaged && hitgroup == HITGROUP_LEFTARM && self.LArmHealth <= 0 && myHP > 0 then
-            self.LArm_Damaged = true
-            self:Dismember(hitgroup)
-        end
+            if !self.LArm_Damaged && hitgroup == HITGROUP_LEFTARM && self.LArmHealth <= 0 && myHP > 0 then
+                self.LArm_Damaged = true
+                dmginfo:SetDamageCustom(VJ.DMG_FORCE_FLINCH)
+                self:Dismember(hitgroup)
+            end
         elseif VJ.HasValue(rArm, hitgroup) then
             self.RArmHealth = self.RArmHealth - dmginfo:GetDamage()
             if !self.RArm_Damaged && hitgroup == HITGROUP_RIGHTARM && self.RArmHealth <= 0 && myHP > 0 then
                 self.RArm_Damaged = true
+                dmginfo:SetDamageCustom(VJ.DMG_FORCE_FLINCH)
                 self:Dismember(hitgroup)
             end
         end
@@ -172,49 +175,62 @@ function ENT:OnDamaged(dmginfo, hitgroup, status)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Dismember(hitgroup)
+    local myBG = self:GetBodygroup(0)
     if hitgroup == HITGROUP_HEAD then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, self:GetAngles())
-        VJ.EmitSound(self,"vj_recb/zombie/zom_neck_break.wav",75,100)
-        self:SetBodygroup(0,0)
-        self:SetBodygroup(1,2)
+        VJ.EmitSound(self, "vj_recb/zombie/zom_neck_break.wav", 75, 100)
+        self:SetBodygroup(0,2)
+        self:SetBodygroup(self.Zombie_HeadBG, 2)
         self:SetBodygroup(7,0)
         self:RemoveAllDecals()
     elseif hitgroup == HITGROUP_CHEST then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("chest")).Pos, self:GetAngles())
         VJ.EmitSound(self, "vj_recb/zombie/zom_armlost.wav", 75, 100)
-        self:SetBodygroup(0,0)
-        self:SetBodygroup(4,1)
+        if myBG != 2 then self:SetBodygroup(0,0) end
+        self:SetBodygroup(self.Zombie_ChestBG, 1)
         self:RemoveAllDecals()
     elseif hitgroup == HITGROUP_LEFTARM then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("larm")).Pos, self:GetAngles())
         VJ.EmitSound(self, "vj_recb/zombie/zom_armlost.wav", 75, 100)
-        self:SetBodygroup(0,0)
-        self:SetBodygroup(6,1)
+        if myBG != 2 then self:SetBodygroup(0,0) end
+        self:SetBodygroup(self.Zombie_LArmBG, 1)
         self:RemoveAllDecals()
     elseif hitgroup == HITGROUP_RIGHTARM then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("rarm")).Pos, self:GetAngles())
         VJ.EmitSound(self, "vj_recb/zombie/zom_armlost.wav", 75, 100)
-        self:SetBodygroup(0,0)
-        self:SetBodygroup(5,1)
+        if myBG != 2 then self:SetBodygroup(0,0) end
+        self:SetBodygroup(self.Zombie_RArmBG, 1)
         self:RemoveAllDecals()
     elseif hitgroup == HITGROUP_LEFTLEG then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("lleg")).Pos, self:GetAngles())
         VJ.EmitSound(self, "vj_recb/zombie/zom_leglost.wav", 75, 100)
-        self:SetBodygroup(0,0)
-        self:SetBodygroup(3,1)
+        if myBG != 2 then self:SetBodygroup(0,0) end
+        self:SetBodygroup(self.Zombie_LLegBG, 1)
         self:RemoveAllDecals()
     elseif hitgroup == HITGROUP_RIGHTLEG then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("rleg")).Pos, self:GetAngles())
         VJ.EmitSound(self, "vj_recb/zombie/zom_leglost.wav", 75, 100)
-        self:SetBodygroup(0,0)
-        self:SetBodygroup(2,1)
+        if myBG != 2 then self:SetBodygroup(0,0) end
+        self:SetBodygroup(self.Zombie_RLegBG, 1)
         self:RemoveAllDecals()
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+local deathHead = {ACT_DIE_HEADSHOT, ACT_DIE_GUTSHOT}
+local deathDef = {ACT_DIESIMPLE, ACT_DIEBACKWARD, ACT_DIEFORWARD, ACT_DIEVIOLENT, ACT_DIE_CHESTSHOT, ACT_DIE_GUTSHOT, ACT_DIE_BACKSHOT}
+--
 function ENT:OnDeath(dmginfo, hitgroup, status)
+    if status == "Init" && self.MovementType == VJ_MOVETYPE_STATIONARY then
+        self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
+    end
     if status == "Init" then
         VJ_RECB_DeathCode(self)
+    elseif status == "DeathAnim" then
+        if hitgroup == HITGROUP_HEAD then
+            self.AnimTbl_Death = deathHead
+        else
+            self.AnimTbl_Death = deathDef
+        end
         if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
         if dmginfo:GetDamageForce():Length() < 800 then return end
         if hitgroup == HITGROUP_HEAD then
@@ -222,19 +238,30 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
             ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, self:GetAngles())
             VJ.EmitSound(self, "vj_recb/zombie/zom_headburst.wav", 75, 100)
             self:SetBodygroup(0,0)
-            self:SetBodygroup(1,3)
             self:SetBodygroup(7,0)
+            self:SetBodygroup(1, 3)
             self:RemoveAllDecals()
-        elseif hitgroup == HITGROUP_CHEST && !self.Chest_Damaged then
-            self:Dismember(hitgroup)
-        elseif hitgroup == HITGROUP_LEFTARM && !self.LArm_Damaged then
-            self:Dismember(hitgroup)
-        elseif hitgroup == HITGROUP_RIGHTARM && !self.RArm_Damaged then
-            self:Dismember(hitgroup)
+
+        elseif hitgroup == HITGROUP_CHEST then
+            if !self.Chest_Damaged then
+                self:Dismember(hitgroup)
+            end
+        elseif hitgroup == HITGROUP_LEFTARM then
+            if !self.LArm_Damaged then
+                self:Dismember(hitgroup)
+            end
+        elseif hitgroup == HITGROUP_RIGHTARM then
+            if !self.RArm_Damaged then
+                self:Dismember(hitgroup)
+            end
         elseif hitgroup == HITGROUP_LEFTLEG then
-            self:Dismember(hitgroup)
+            if !self.Crippled then
+                self:Dismember(hitgroup)
+            end
         elseif hitgroup == HITGROUP_RIGHTLEG then
-            self:Dismember(hitgroup)
+            if !self.Crippled then
+                self:Dismember(hitgroup)
+            end
 
             /*if self.HasGibOnDeathEffects then
                 local bloodEffect = ents.Create("info_particle_system")
@@ -248,12 +275,6 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
                 bloodEffect:Fire("Start", nil, 0)
                 bloodEffect:Fire("Kill", nil, 5)
             end*/
-        end
-    elseif status == "DeathAnim" then
-        if hitgroup == HITGROUP_HEAD && !self.Crippled then
-            self.AnimTbl_Death = {ACT_DIE_HEADSHOT, ACT_DIE_GUTSHOT}
-        else
-            self.AnimTbl_Death = {ACT_DIESIMPLE, ACT_DIEBACKWARD, ACT_DIEFORWARD, ACT_DIEVIOLENT, ACT_DIE_CHESTSHOT, ACT_DIE_GUTSHOT, ACT_DIE_BACKSHOT}
         end
     end
 end

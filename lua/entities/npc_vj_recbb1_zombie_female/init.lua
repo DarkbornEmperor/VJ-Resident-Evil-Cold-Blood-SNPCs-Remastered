@@ -1,4 +1,4 @@
-include("entities/npc_vj_recb_zombie_male/init.lua")
+include("entities/npc_vj_recbb1_zombie_male/init.lua")
 AddCSLuaFile("shared.lua")
 include("shared.lua")
 /*-----------------------------------------------
@@ -7,7 +7,6 @@ include("shared.lua")
     without the prior written consent of the author, unless otherwise indicated for stand-alone materials.
 -----------------------------------------------*/
 ENT.Model = "models/vj_recb/b1/zombie_female.mdl"
-
 local math_random = math.random
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:ZombieVoices()
@@ -29,84 +28,4 @@ end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Zombie_Init()
     self:SetSkin(math_random(0,2))
-    self.SoundTbl_FootStep = {
-        "vj_recb/zombie/b1/footstep1.wav",
-        "vj_recb/zombie/b1/footstep2.wav",
-        "vj_recb/zombie/b1/footstep3.wav",
-        "vj_recb/zombie/b1/footstep4.wav"
-    }
-end
----------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnMeleeAttack(status, enemy)
-    if status == "Init" then
-        self.AnimTbl_MeleeAttack = "attack2"
-        self.MeleeAttackDamageType = DMG_SLASH
-        self.MeleeAttackDamage = 25
-        self.HasMeleeAttackKnockBack = true
-        self.MeleeAttackPlayerSpeed = true
-        self.SoundTbl_MeleeAttackExtra = {"vj_recb/zombie/bite1.wav", "vj_recb/zombie/bite2.wav"}
-    end
-end
----------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnMeleeAttackExecute(status, ent, isProp)
-   if status == "PreDamage" then
-        if self:IsOnFire() then ent:Ignite(math_rand(3,5)) end
-        if !isProp && self:GetSequence() == self:LookupSequence("attack2") then
-            if ent.IsVJBaseSNPC && VJ.PICK(ent.BloodParticle) then ParticleEffectAttach(VJ.PICK(ent.BloodParticle), PATTACH_POINT_FOLLOW, self, self:LookupAttachment("mouth"))
-            elseif ent.VJ_ID_Living && !ent.IsVJBaseSNPC then ParticleEffectAttach("blood_impact_red_01", PATTACH_POINT_FOLLOW, self, self:LookupAttachment("mouth")) end
-        end
-        if self:GetSequence() == self:LookupSequence("attack2") then
-            if !ent.RECB_Grappled then
-                ent.RECB_Grappled = true
-                if self.RECB_CurEnt != ent then -- If the grabbed enemy is a new enemy then reset the enemy values
-                    self:ResetGrapple()
-                    self.RECB_CurEntMoveType = ent:GetMoveType()
-                end
-                self.RECB_CurEnt = ent
-                if ent:IsPlayer() or (ent.IsVJBaseSNPC && ent.MovementType == VJ_MOVETYPE_GROUND && !ent.VJ_ID_Boss && !ent.IsVJBaseSNPC_Tank) or (ent:IsNPC() or ent:IsNextBot() && !ent.IsVJBaseSNPC && ent:GetMoveType(MOVETYPE_STEP)) then
-                    self:Grapple()
-                end
-            end
-        end
-    elseif status == "Miss" then
-        if self.Crippled or self:GetSequence() == self:LookupSequence("vomit") then return end
-        self.AttackAnimTime = 0
-        self:StopAttacks(false)
-        self:PlayAnim("flinch", true, false)
-    end
-end
----------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnDamaged(dmginfo, hitgroup, status) return end
----------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnDeath(dmginfo, hitgroup, status)
-    if status == "Init" then
-        VJ_RECB_DeathCode(self)
-        if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
-        if dmginfo:GetDamageForce():Length() < 800 then return end
-        if hitgroup == HITGROUP_HEAD then
-            self.HasDeathSounds = false
-            ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, self:GetAngles())
-            VJ.EmitSound(self, "vj_recb/zombie/zom_headburst.wav", 75, 100)
-            self:SetBodygroup(0,1)
-
-            /*if self.HasGibOnDeathEffects then
-                local bloodEffect = ents.Create("info_particle_system")
-                bloodEffect:SetKeyValue("effect_name", "blood_advisor_pierce_spray")
-                bloodEffect:SetPos(self:GetAttachment(self:LookupAttachment("head")).Pos)
-                bloodEffect:SetAngles(self:GetAttachment(self:LookupAttachment("head")).Ang)
-                bloodEffect:SetParent(self)
-                bloodEffect:Fire("SetParentAttachment", "head")
-                bloodEffect:Spawn()
-                bloodEffect:Activate()
-                bloodEffect:Fire("Start", nil, 0)
-                bloodEffect:Fire("Kill", nil, 5)
-            end*/
-        end
-    elseif status == "DeathAnim" then
-        if hitgroup == HITGROUP_HEAD && !self.Crippled then
-            self.AnimTbl_Death = {ACT_DIE_HEADSHOT, ACT_DIE_GUTSHOT}
-        else
-            self.AnimTbl_Death = {ACT_DIESIMPLE, ACT_DIEFORWARD, ACT_DIE_GUTSHOT}
-        end
-    end
 end
