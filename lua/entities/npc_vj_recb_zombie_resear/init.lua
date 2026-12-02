@@ -10,6 +10,5 @@ ENT.Model = "models/vj_recb/b3/zombie_researcher.mdl"
 local math_random = math.random
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Zombie_Init()
-    self:SetBodygroup(0,1)
     self:SetSkin(math_random(0,3))
 end
