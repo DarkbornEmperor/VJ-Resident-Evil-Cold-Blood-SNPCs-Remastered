@@ -29,10 +29,5 @@ local entsList = {
     "npc_vj_recb_crimsonhead_resear:15"
 }
 ENT.EntitiesToSpawn = {
-    {SpawnPosition = Vector(0, 0, 0), Entities = entsList},
+    {SpawnPosition = Vector(0, 0, 10), Entities = entsList},
 }
-/*-----------------------------------------------
-    *** Copyright (c) 2012-2026 by DrVrej, All rights reserved. ***
-    No parts of this code or any of its contents may be reproduced, copied, modified or adapted,
-    without the prior written consent of the author, unless otherwise indicated for stand-alone materials.
------------------------------------------------*/

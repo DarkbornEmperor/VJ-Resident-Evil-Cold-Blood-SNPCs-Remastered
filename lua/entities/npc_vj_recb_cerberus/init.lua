@@ -7,15 +7,15 @@ include("shared.lua")
 -----------------------------------------------*/
 ENT.Model = "models/vj_recb/b2/cerberus.mdl"
 ENT.StartHealth = 110
-ENT.VJ_NPC_Class = {"CLASS_ZOMBIE","FACTION_RE1","FACTION_REPS1","RE1HD_ZOMBIE","FACTION_RE3ZOMBIE","RESISTANCE_ENEMY","FACTION_MRX","FACTION_REDCUC","FACTION_REDCUCEM","C_MONSTER_LAB"}
+ENT.VJ_NPC_Class = {"CLASS_ZOMBIE", "CLASS_NEMESIS"}
 ENT.BloodColor = VJ.BLOOD_COLOR_RED
-ENT.BloodParticle = {"vj_recb_blood_red"}
-ENT.BloodDecal = {"VJ_RECB_Blood_Red"}
-ENT.HullType = HULL_MEDIUM
+ENT.BloodParticle = "vj_recb_blood_red"
+ENT.BloodDecal = "VJ_RECB_Blood_Red"
+ENT.HullType = HULL_HUMAN
 ENT.CanFlinch = true
 ENT.AnimTbl_Flinch = ACT_SMALL_FLINCH
 ENT.HasMeleeAttack = true
-ENT.TimeUntilMeleeAttackDamage = 0.4
+ENT.TimeUntilMeleeAttackDamage = false
 ENT.MeleeAttackDamage = 30
 ENT.MeleeAttackDistance = 25
 ENT.MeleeAttackDamageDistance = 60
@@ -34,20 +34,21 @@ ENT.DeathCorpseEntityClass = "prop_vj_animatable"
 ENT.HasExtraMeleeAttackSounds = true
 ENT.DisableFootStepSoundTimer = true
 ENT.MainSoundPitch = 100
--- ====== Controller Data ====== --
 ENT.ControllerParams = {
     CameraMode = 1,
     ThirdP_Offset = Vector(30, 25, -30),
     FirstP_Bone = "Bone08",
-    FirstP_Offset = Vector(0, 0, 5),
+    FirstP_Offset = Vector(0, 0, 5)
 }
--- Sleeping
-ENT.Cerberus_IdleState = "N"
-ENT.Cerberus_InTransition = false
-ENT.Cerberus_NextGetUpT = 0
+-- Custom
+ENT.Cerberus_Sleeping = false
 ENT.Cerberus_NextSleepT = 0
+
+local CurTime = CurTime
+local math_random = math.random
+local math_rand = math.Rand
 ---------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnInput(key,activator,caller,data)
+function ENT:OnInput(key, activator, caller, data)
     if key == "step" then
         self:PlayFootstepSound()
     elseif key == "melee" then
@@ -59,142 +60,127 @@ end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Cerberus_Init()
     self.SoundTbl_FootStep = {
-    "vj_recb/cerberus/cer_run.wav",
-    "vj_recb/cerberus/cer_run2.wav"
-}
+        "vj_recb/cerberus/cer_run.wav",
+        "vj_recb/cerberus/cer_run2.wav"
+    }
     self.SoundTbl_Idle =
-    "vj_recb/cerberus/cer_growl.wav"
+        "vj_recb/cerberus/cer_growl.wav"
 
     self.SoundTbl_CombatIdle = {
-    "vj_recb/cerberus/cer_bark.wav",
-    "vj_recb/cerberus/cer_growl.wav"
-}
+        "vj_recb/cerberus/cer_bark.wav",
+        "vj_recb/cerberus/cer_growl.wav"
+    }
     self.SoundTbl_BeforeMeleeAttack =
-    "vj_recb/cerberus/cer_bite.wav"
+        "vj_recb/cerberus/cer_bite.wav"
 
     self.SoundTbl_MeleeAttackExtra =
-    "vj_recb/cerberus/Bite.wav"
+        "vj_recb/cerberus/Bite.wav"
 
     self.SoundTbl_LeapAttackJump =
-    "vj_recb/cerberus/cer_jump.wav"
+        "vj_recb/cerberus/cer_jump.wav"
 
     self.SoundTbl_LeapAttackDamage =
-    "vj_recb/cerberus/Bite.wav"
+        "vj_recb/cerberus/Bite.wav"
 
     self.SoundTbl_CallForHelp =
-    "vj_recb/cerberus/cer_howl.wav"
+        "vj_recb/cerberus/cer_howl.wav"
 
     self.SoundTbl_Pain = {
-    "vj_recb/cerberus/cer_pain.wav",
-    "vj_recb/cerberus/cer_pain2.wav"
-}
+        "vj_recb/cerberus/cer_pain.wav",
+        "vj_recb/cerberus/cer_pain2.wav"
+    }
     self.SoundTbl_Death =
-    "vj_recb/cerberus/cer_die.wav"
+        "vj_recb/cerberus/cer_die.wav"
 
     self.SoundTbl_Impact = {
-    "vj_recb/shared/hit_flesh1.wav",
-    "vj_recb/shared/hit_flesh2.wav",
-    "vj_recb/shared/hit_flesh3.wav",
-    "vj_recb/shared/hit_flesh4.wav"
-}
+        "vj_recb/shared/hit_flesh1.wav",
+        "vj_recb/shared/hit_flesh2.wav",
+        "vj_recb/shared/hit_flesh3.wav",
+        "vj_recb/shared/hit_flesh4.wav"
+    }
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
+    local curTime = CurTime()
+    self.Cerberus_NextSleepT = curTime + math.Rand(0, 15)
     self:SetCollisionBounds(Vector(15, 15, 40), Vector(-15, -15, 0))
     self:Cerberus_Init()
 end
 -----------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnAlert(ent)
-    if math.random(1,2) == 1 then
-        self:PlayAnim("bark",true,false,true)
+    if self.Cerberus_Sleeping then -- Wake up if sleeping and play a special alert animation
+        local curTime = CurTime()
+        if self:GetState() == VJ_STATE_ONLY_ANIMATION then self:SetState() end
+        self.Cerberus_Sleeping = false
+        self:PlayAnim(ACT_HOP, true, false, false)
+        self.Cerberus_NextSleepT = curTime + 20
+    elseif math_random(1,2) == 1 then
+        self:PlayAnim("bark", true, false, true)
         self.SoundTbl_Alert = "vj_recb/cerberus/cer_alert.wav"
     else
-        self:PlayAnim("growl",true,false,true)
+        self:PlayAnim("growl", true, false, true)
         self.SoundTbl_Alert = "vj_recb/cerberus/cer_growl.wav"
     end
 end
 -----------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnCallForHelp(ally)
-    self:PlayAnim("growl",true,false,true)
+    self:PlayAnim("growl", true, false, true)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
-/*function ENT:OnThinkActive()
-if GetConVar("VJ_RECB_CerberusSleep"):GetInt() == 0 or self.DeathAnimationCodeRan then return end
-    if !self.VJ_IsBeingControlled && self.Cerberus_IdleState != "N" && (self:IsMoving() or CurTime() > self.Cerberus_NextGetUpT) then
-        self:PlayAnim("sleeptostand",true,false)
-        self.Cerberus_IdleState = "N"
-        self.DisableWandering = false
-        self.DisableChasingEnemy = false
-        self.Cerberus_NextSleepT = CurTime() + 10
-end
-
-        if !self.VJ_IsBeingControlled && IsValid(self:GetEnemy()) then
-            if self.Cerberus_IdleState != "N" && self.Cerberus_InTransition == false then
-                self.Cerberus_InTransition = true
-                self:PlayAnim("sleeptostand",true,false,false,0,{},function(vsched)
-                    vsched.RunCode_OnFinish = function()
-                        self.Cerberus_InTransition = false
-                        self.Cerberus_IdleState = "N"
-    end
-end)
-                self.DisableWandering = false
-                self.DisableChasingEnemy = false
+function ENT:OnThinkActive()
+    if GetConVar("VJ_RECB_CerberusSleep"):GetInt() == 0 or self.VJ_Controlled then return end
+    -- Sleep system
+    local curTime = CurTime()
+    if !self.Alerted && !IsValid(self.EnemyData.Target) && !self:IsMoving() && curTime > self.Cerberus_NextSleepT && !self.Cerberus_Sleeping && !self:IsBusy() then
+        local sleepTime = math_rand(15, 30) -- How long it should sleep
+        self.Cerberus_Sleeping = true
+        self:PlayAnim(ACT_CROUCH, true, false, false)
+        self:SetState(VJ_STATE_ONLY_ANIMATION, sleepTime)
+        timer.Simple(sleepTime, function() -- Reset after sleepTime expires
+            if IsValid(self) && self.Cerberus_Sleeping then
+                self.Cerberus_Sleeping = false
+                self:PlayAnim(ACT_STAND, true, false, false)
+                self.Cerberus_NextSleepT = curTime + math_rand(15, 45)
+            end
+        end)
     end
 end
-            if !self.VJ_IsBeingControlled && self.Cerberus_IdleState == "N" && !self:IsMoving() && CurTime() > self.Cerberus_NextGetUpT && math.random(1,150) == 1 then
-                self:PlayAnim("gotosleep",true,false)
-                self.Cerberus_IdleState = "S"
-                self.DisableWandering = true
-                self.DisableChasingEnemy = true
-                self.Cerberus_NextGetUpT = CurTime() + 20 //math.Rand(10,35)
-end
-
-            if !self.VJ_IsBeingControlled && self.Cerberus_IdleState == "N" then
-                self.AnimTbl_IdleStand = {ACT_IDLE}
-            elseif  self.Cerberus_IdleState == "S" then
-                self.AnimTbl_IdleStand = {"sleep"}
-    end
-end*/
 ---------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnLeapAttack(status,enemy)
+function ENT:OnLeapAttack(status, enemy)
     if status == "Jump" then
-        return VJ.CalculateTrajectory(self, NULL, "Curve", self:GetPos() + self:OBBCenter(), self:GetEnemy():EyePos(), 1) + self:GetForward() * 80 - self:GetUp() * 30
+        return VJ.CalculateTrajectory(self, NULL, "Curve", self:GetPos() + self:OBBCenter(), self.EnemyData.Target:EyePos(), 1) + self:GetForward() * 80 - self:GetUp() * 30
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnDeath(dmginfo,hitgroup,status)
- if status == "Init" then
-    VJ_RECB_DeathCode(self)
-    if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
-    if dmginfo:GetDamageForce():Length() < 800 then return end
-    if hitgroup == HITGROUP_HEAD then
-        self.HasDeathSounds = false
-        ParticleEffect("vj_recb_blood_red_large",self:GetAttachment(self:LookupAttachment("head")).Pos,self:GetAngles())
-        VJ.EmitSound(self,"vj_recb/zombie/zom_headburst.wav",75,100)
-        self:SetBodygroup(0,1)
-        self:RemoveAllDecals()
+function ENT:OnDeath(dmginfo, hitgroup, status)
+    if status == "Init" then
+        VJ_RECB_DeathCode(self)
+        if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
+        if dmginfo:GetDamageForce():Length() < 800 then return end
+        if hitgroup == HITGROUP_HEAD then
+            self.HasDeathSounds = false
+            ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, self:GetAngles())
+            VJ.EmitSound(self, "vj_recb/zombie/zom_headburst.wav", 75, 100)
+            self:SetBodygroup(0,1)
+            self:RemoveAllDecals()
 
-    /*if self.HasGibOnDeathEffects then
-        local bloodEffect = ents.Create("info_particle_system")
-        bloodEffect:SetKeyValue("effect_name","blood_advisor_pierce_spray")
-        bloodEffect:SetPos(self:GetAttachment(self:LookupAttachment("head")).Pos)
-        bloodEffect:SetAngles(self:GetAttachment(self:LookupAttachment("head")).Ang)
-        bloodEffect:SetParent(self)
-        bloodEffect:Fire("SetParentAttachment","head")
-        bloodEffect:Spawn()
-        bloodEffect:Activate()
-        bloodEffect:Fire("Start","",0)
-        bloodEffect:Fire("Kill","",5) end*/
+            /*if self.HasGibOnDeathEffects then
+                local bloodEffect = ents.Create("info_particle_system")
+                bloodEffect:SetKeyValue("effect_name", "blood_advisor_pierce_spray")
+                bloodEffect:SetPos(self:GetAttachment(self:LookupAttachment("head")).Pos)
+                bloodEffect:SetAngles(self:GetAttachment(self:LookupAttachment("head")).Ang)
+                bloodEffect:SetParent(self)
+                bloodEffect:Fire("SetParentAttachment", "head")
+                bloodEffect:Spawn()
+                bloodEffect:Activate()
+                bloodEffect:Fire("Start", nil, 0)
+                bloodEffect:Fire("Kill", nil, 5)
+            end*/
         end
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnCreateDeathCorpse(dmginfo,hitgroup,corpse)
+function ENT:OnCreateDeathCorpse(dmginfo, hitgroup, corpse)
     corpse:SetMoveType(MOVETYPE_STEP)
-    VJ_RECB_ApplyCorpse(self,corpse)
+    VJ_RECB_ApplyCorpse(self, corpse)
 end
-/*-----------------------------------------------
-    *** Copyright (c) 2012-2026 by DrVrej, All rights reserved. ***
-    No parts of this code or any of its contents may be reproduced, copied, modified or adapted,
-    without the prior written consent of the author, unless otherwise indicated for stand-alone materials.
------------------------------------------------*/

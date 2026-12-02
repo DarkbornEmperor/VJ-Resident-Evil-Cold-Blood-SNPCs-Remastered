@@ -7,10 +7,10 @@ include("shared.lua")
 -----------------------------------------------*/
 ENT.Model = "models/vj_recb/b2/crow.mdl"
 ENT.StartHealth = 30
-ENT.VJ_NPC_Class = {"CLASS_ZOMBIE","FACTION_RE1","FACTION_REPS1","RE1HD_ZOMBIE","FACTION_RE3ZOMBIE","RESISTANCE_ENEMY","FACTION_MRX","FACTION_REDCUC","FACTION_REDCUCEM","C_MONSTER_LAB"}
+ENT.VJ_NPC_Class = {"CLASS_ZOMBIE", "CLASS_NEMESIS"}
 ENT.BloodColor = VJ.BLOOD_COLOR_RED
-ENT.BloodParticle = {"vj_recb_blood_red"}
-ENT.BloodDecal = {"VJ_RECB_Blood_Red"}
+ENT.BloodParticle = "vj_recb_blood_red"
+ENT.BloodDecal = "VJ_RECB_Blood_Red"
 ENT.HullType = HULL_TINY
 ENT.MovementType = VJ_MOVETYPE_AERIAL
 ENT.Aerial_FlyingSpeed_Calm = 200
@@ -32,15 +32,14 @@ ENT.HasExtraMeleeAttackSounds = true
 ENT.DisableFootStepSoundTimer = true
 //ENT.BreathSoundLevel = 40
 ENT.MainSoundPitch = 100
--- ====== Controller Data ====== --
 ENT.ControllerParams = {
     CameraMode = 1,
     ThirdP_Offset = Vector(30, 25, -30),
     FirstP_Bone = "Bip01 Head",
-    FirstP_Offset = Vector(0, 0, 5),
+    FirstP_Offset = Vector(0, 0, 5)
 }
 ---------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnInput(key,activator,caller,data)
+function ENT:OnInput(key, activator, caller, data)
     if key == "step" then
         self:PlayFootstepSound()
     elseif key == "melee" then
@@ -52,49 +51,44 @@ end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Crow_Init()
     self.SoundTbl_Breath =
-    "vj_recb/crow/crow_flap.wav"
+        "vj_recb/crow/crow_flap.wav"
 
     self.SoundTbl_Idle =
-    "vj_recb/crow/crow_caw.wav"
+        "vj_recb/crow/crow_caw.wav"
 
     self.SoundTbl_Alert =
-    "vj_recb/crow/crow_caw.wav"
+        "vj_recb/crow/crow_caw.wav"
 
     self.SoundTbl_MeleeAttackExtra =
-    "vj_recb/crow/crow_peck.wav"
+        "vj_recb/crow/crow_peck.wav"
 
     self.SoundTbl_BeforeMeleeAttack =
-    "vj_recb/crow/crow_attack.wav"
+        "vj_recb/crow/crow_attack.wav"
 
     self.SoundTbl_Death =
-    "vj_recb/crow/crow_die.wav"
+        "vj_recb/crow/crow_die.wav"
 
     self.SoundTbl_Impact = {
-    "vj_recb/shared/hit_flesh1.wav",
-    "vj_recb/shared/hit_flesh2.wav",
-    "vj_recb/shared/hit_flesh3.wav",
-    "vj_recb/shared/hit_flesh4.wav"
-}
+        "vj_recb/shared/hit_flesh1.wav",
+        "vj_recb/shared/hit_flesh2.wav",
+        "vj_recb/shared/hit_flesh3.wav",
+        "vj_recb/shared/hit_flesh4.wav"
+    }
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
-    self:SetCollisionBounds(Vector(8,8,12),Vector(-8,-8,0))
+    self:SetCollisionBounds(Vector(8, 8, 12),Vector(-8, -8, 0))
     self:Crow_Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnDeath(dmginfo,hitgroup,status)
+function ENT:OnDeath(dmginfo, hitgroup, status)
     if status == "Init" then
         self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
         VJ_RECB_DeathCode(self)
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnCreateDeathCorpse(dmginfo,hitgroup,corpse)
+function ENT:OnCreateDeathCorpse(dmginfo, hitgroup, corpse)
     corpse:SetMoveType(MOVETYPE_STEP)
-    VJ_RECB_ApplyCorpse(self,corpse)
+    VJ_RECB_ApplyCorpse(self, corpse)
 end
-/*-----------------------------------------------
-    *** Copyright (c) 2012-2026 by DrVrej, All rights reserved. ***
-    No parts of this code or any of its contents may be reproduced, copied, modified or adapted,
-    without the prior written consent of the author, unless otherwise indicated for stand-alone materials.
------------------------------------------------*/

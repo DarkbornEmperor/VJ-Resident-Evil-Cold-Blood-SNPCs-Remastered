@@ -8,12 +8,11 @@ include("shared.lua")
 -----------------------------------------------*/
 ENT.Model = "models/vj_recb/b1/cerberus.mdl"
 ENT.HasLeapAttack = false
-    -- ====== Controller Data ====== --
 ENT.ControllerParams = {
     CameraMode = 1,
     ThirdP_Offset = Vector(30, 25, -30),
     FirstP_Bone = "head",
-    FirstP_Offset = Vector(0, 0, 5),
+    FirstP_Offset = Vector(0, 0, 5)
 }
 -----------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnAlert(ent)
@@ -25,8 +24,3 @@ function ENT:OnAlert(ent)
 end
 -----------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnCallForHelp(ally) return end
-/*-----------------------------------------------
-    *** Copyright (c) 2012-2026 by DrVrej, All rights reserved. ***
-    No parts of this code or any of its contents may be reproduced, copied, modified or adapted,
-    without the prior written consent of the author, unless otherwise indicated for stand-alone materials.
------------------------------------------------*/

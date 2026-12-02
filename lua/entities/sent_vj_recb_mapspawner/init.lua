@@ -88,7 +88,7 @@ end
     self.RECB_HordeChance = GetConVarNumber("VJ_RECB_MapSpawner_HordeChance")
     self.RECB_HordeCooldownMin = GetConVarNumber("VJ_RECB_MapSpawner_HordeCooldownMin")
     self.RECB_HordeCooldownMax = GetConVarNumber("VJ_RECB_MapSpawner_HordeCooldownMax")
-    self.RECB_MaxZombie = GetConVarNumber("VJ_RECB_MapSpawner_MaxZom")
+    self.RECB_MaxZombie = GetConVarNumber("VJ_RECB_MapSpawner_MaxMon")
     self.RECB_MaxHordeSpawn = GetConVarNumber("VJ_RECB_MapSpawner_HordeCount")
     self.tbl_SpawnedNPCs = {}
     self.tbl_NPCsWithEnemies = {}
@@ -104,7 +104,7 @@ end
     self.MaxSpecialZombie = 1
     self.CanSpawnSpecialZombie = true --GetConVarNumber("VJ_RECB_MapSpawner_Boss")
 
-    local Ambience = {"vj_recb/mapspawner/desperation_cityambience.wav","vj_recb/mapspawner/recb_city-ambient.wav"}
+    local Ambience = {"vj_recb/mapspawner/desperation_cityambience.wav", "vj_recb/mapspawner/recb_city-ambient.wav"}
     for _,v in ipairs(player.GetAll()) do
     if GetConVar("VJ_RECB_MapSpawner_Ambient"):GetInt() == 1 then
         self.RECB_Ambience = VJ.CreateSound(v,Ambience,GetConVar("VJ_RECB_MapSpawner_AmbienceVolume"):GetInt(), 100)
@@ -289,7 +289,7 @@ function ENT:Think()
     self.RECB_HordeChance = GetConVarNumber("VJ_RECB_MapSpawner_HordeChance")
     self.RECB_HordeCooldownMin = GetConVarNumber("VJ_RECB_MapSpawner_HordeCooldownMin")
     self.RECB_HordeCooldownMax = GetConVarNumber("VJ_RECB_MapSpawner_HordeCooldownMax")
-    self.RECB_MaxZombie = GetConVarNumber("VJ_RECB_MapSpawner_MaxZom")
+    self.RECB_MaxZombie = GetConVarNumber("VJ_RECB_MapSpawner_MaxMon")
     self.RECB_MaxHordeSpawn = GetConVarNumber("VJ_RECB_MapSpawner_HordeCount")
     self.AI_RefreshTime = GetConVarNumber("VJ_RECB_MapSpawner_RefreshRate")
 

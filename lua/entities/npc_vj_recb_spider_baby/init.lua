@@ -7,22 +7,21 @@ include("shared.lua")
 -----------------------------------------------*/
 ENT.Model = "models/vj_recb/b1/babyspider.mdl"
 ENT.StartHealth = 5
-ENT.VJ_NPC_Class = {"CLASS_ZOMBIE","FACTION_RE1","FACTION_REPS1","RE1HD_ZOMBIE","FACTION_RE3ZOMBIE","RESISTANCE_ENEMY","FACTION_MRX","FACTION_REDCUC","FACTION_REDCUCEM","C_MONSTER_LAB"}
+ENT.VJ_NPC_Class = {"CLASS_ZOMBIE", "CLASS_NEMESIS"}
 ENT.CanOpenDoors = false
 ENT.Behavior = VJ_BEHAVIOR_PASSIVE_NATURE
 ENT.BloodColor = VJ.BLOOD_COLOR_YELLOW
-ENT.BloodParticle = {"vj_recb_blood_yellow"}
-ENT.BloodDecal = {"VJ_RECB_Blood_Yellow"}
+ENT.BloodParticle = "vj_recb_blood_yellow"
+ENT.BloodDecal = "VJ_RECB_Blood_Yellow"
 ENT.HullType = HULL_TINY
 ENT.HasMeleeAttack = false
 ENT.DisableFootStepSoundTimer = true
 ENT.MainSoundPitch = 100
--- ====== Controller Data ====== --
 ENT.ControllerParams = {
     CameraMode = 1,
     ThirdP_Offset = Vector(40, 20, -50),
     FirstP_Bone = "Joint 18",
-    FirstP_Offset = Vector(0, 0, 5),
+    FirstP_Offset = Vector(0, 0, 5)
 }
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:BabySpider_Init()
@@ -40,13 +39,8 @@ function ENT:Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:CustomOnTouch(ent)
-    if ent:IsPlayer() or ent:IsNPC() then
+    if ent.VJ_ID_Living && !self.GodMode then
         self:TakeDamage(self:Health() + 1, ent, ent)
         VJ.EmitSound(self, "vj_recb/spider/mini_spider_crush.wav", 75, 100)
     end
 end
-/*-----------------------------------------------
-    *** Copyright (c) 2012-2026 by DrVrej, All rights reserved. ***
-    No parts of this code or any of its contents may be reproduced, copied, modified or adapted,
-    without the prior written consent of the author, unless otherwise indicated for stand-alone materials.
------------------------------------------------*/

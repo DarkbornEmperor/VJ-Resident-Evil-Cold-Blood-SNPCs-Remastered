@@ -13,52 +13,46 @@ ENT.LeapAttackExtraTimers = false
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Hunter_Init()
     self.SoundTbl_FootStep = {
-    "vj_recb/hunter/b3/hu_run.wav",
-    "vj_recb/hunter/b3/hu_walk.wav"
-}
+        "vj_recb/hunter/b3/hu_run.wav",
+        "vj_recb/hunter/b3/hu_walk.wav"
+    }
     self.SoundTbl_MeleeAttackExtra =
-    "vj_recb/hunter/b3/hu_slash.wav"
+        "vj_recb/hunter/b3/hu_slash.wav"
 
     self.SoundTbl_MeleeAttackMiss =
-    "vj_recb/hunter/b3/hu_miss.wav"
+        "vj_recb/hunter/b3/hu_miss.wav"
 
     self.SoundTbl_LeapAttackJump =
-    "vj_recb/hunter/b3/hu_jump.wav"
+        "vj_recb/hunter/b3/hu_jump.wav"
 
     self.SoundTbl_LeapAttackDamage =
-    "vj_recb/hunter/b3/hu_slash.wav"
+        "vj_recb/hunter/b3/hu_slash.wav"
 
     self.SoundTbl_LeapAttackDamageMiss =
-    "vj_recb/hunter/b3/hu_miss.wav"
+        "vj_recb/hunter/b3/hu_miss.wav"
 
     self.SoundTbl_Pain =
-    "vj_recb/hunter/b3/hu_pain.wav"
+        "vj_recb/hunter/b3/hu_pain.wav"
 
     self.SoundTbl_Death =
-    "vj_recb/hunter/b3/hu_die.wav"
+        "vj_recb/hunter/b3/hu_die.wav"
 
     self.SoundTbl_Impact = {
-    "vj_recb/shared/hit_flesh1.wav",
-    "vj_recb/shared/hit_flesh2.wav",
-    "vj_recb/shared/hit_flesh3.wav",
-    "vj_recb/shared/hit_flesh4.wav"
-}
+        "vj_recb/shared/hit_flesh1.wav",
+        "vj_recb/shared/hit_flesh2.wav",
+        "vj_recb/shared/hit_flesh3.wav",
+        "vj_recb/shared/hit_flesh4.wav"
+    }
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnDeath(dmginfo,hitgroup,status)
- if status == "Init" then
-    VJ_RECB_DeathCode(self)
-end
- if status == "DeathAnim" then
-    if hitgroup == HITGROUP_HEAD then
-        self.AnimTbl_Death = {ACT_DIE_GUTSHOT,ACT_DIE_HEADSHOT}
-    else
-        self.AnimTbl_Death = {ACT_DIEBACKWARD,ACT_DIEFORWARD,ACT_DIESIMPLE}
+function ENT:OnDeath(dmginfo, hitgroup, status)
+    if status == "Init" then
+        VJ_RECB_DeathCode(self)
+    elseif status == "DeathAnim" then
+        if hitgroup == HITGROUP_HEAD then
+            self.AnimTbl_Death = {ACT_DIE_GUTSHOT, ACT_DIE_HEADSHOT}
+        else
+            self.AnimTbl_Death = {ACT_DIEBACKWARD, ACT_DIEFORWARD, ACT_DIESIMPLE}
         end
     end
 end
-/*-----------------------------------------------
-    *** Copyright (c) 2012-2026 by DrVrej, All rights reserved. ***
-    No parts of this code or any of its contents may be reproduced, copied, modified or adapted,
-    without the prior written consent of the author, unless otherwise indicated for stand-alone materials.
------------------------------------------------*/

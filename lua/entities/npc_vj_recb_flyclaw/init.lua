@@ -7,10 +7,10 @@ include("shared.lua")
 -----------------------------------------------*/
 ENT.Model = "models/vj_recb/b2/flyclaw.mdl"
 ENT.StartHealth = 200
-ENT.VJ_NPC_Class = {"CLASS_ZOMBIE","FACTION_RE1","FACTION_REPS1","RE1HD_ZOMBIE","FACTION_RE3ZOMBIE","RESISTANCE_ENEMY","FACTION_MRX","FACTION_REDCUC","FACTION_REDCUCEM","C_MONSTER_LAB"}
+ENT.VJ_NPC_Class = {"CLASS_ZOMBIE", "CLASS_NEMESIS"}
 ENT.BloodColor = VJ.BLOOD_COLOR_RED
-ENT.BloodParticle = {"vj_recb_blood_red"}
-ENT.BloodDecal = {"VJ_RECB_Blood_Red"}
+ENT.BloodParticle = "vj_recb_blood_red"
+ENT.BloodDecal = "VJ_RECB_Blood_Red"
 ENT.HullType = HULL_HUMAN
 ENT.CanFlinch = true
 ENT.AnimTbl_Flinch = ACT_SMALL_FLINCH
@@ -26,15 +26,14 @@ ENT.DeathCorpseEntityClass = "prop_vj_animatable"
 ENT.HasExtraMeleeAttackSounds = true
 ENT.DisableFootStepSoundTimer = true
 ENT.MainSoundPitch = 100
--- ====== Controller Data ====== --
 ENT.ControllerParams = {
     CameraMode = 1,
     ThirdP_Offset = Vector(30, 25, -35),
     FirstP_Bone = "Bip01 Head",
-    FirstP_Offset = Vector(0, 0, 5),
+    FirstP_Offset = Vector(0, 0, 5)
 }
 ---------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnInput(key,activator,caller,data)
+function ENT:OnInput(key, activator, caller, data)
     if key == "step" then
         self:PlayFootstepSound()
     elseif key == "melee" then
@@ -46,41 +45,41 @@ end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Flyclaw_Init()
     self.SoundTbl_FootStep =
-    "vj_recb/flyclaw/fl_walk.wav"
+        "vj_recb/flyclaw/fl_walk.wav"
 
     self.SoundTbl_Idle = {
-    "vj_recb/flyclaw/fl_idle.wav",
-    "vj_recb/flyclaw/fl_idle2.wav",
-    "vj_recb/flyclaw/fl_idle3.wav"
-}
+        "vj_recb/flyclaw/fl_idle.wav",
+        "vj_recb/flyclaw/fl_idle2.wav",
+        "vj_recb/flyclaw/fl_idle3.wav"
+    }
     self.SoundTbl_Alert =
-    "vj_recb/flyclaw/fl_alrt.wav"
+        "vj_recb/flyclaw/fl_alrt.wav"
 
     self.SoundTbl_CombatIdle =
-    "vj_recb/flyclaw/fl_ang.wav"
+        "vj_recb/flyclaw/fl_ang.wav"
 
     self.SoundTbl_BeforeMeleeAttack =
-    "vj_recb/flyclaw/fl_att.wav"
+        "vj_recb/flyclaw/fl_att.wav"
 
     self.SoundTbl_MeleeAttackExtra =
-    "vj_recb/flyclaw/fl_slash.wav"
+        "vj_recb/flyclaw/fl_slash.wav"
 
     self.SoundTbl_MeleeAttackMiss = {
-    "vj_recb/shared/claw_miss1.wav",
-    "vj_recb/shared/claw_miss2.wav"
-}
+        "vj_recb/shared/claw_miss1.wav",
+        "vj_recb/shared/claw_miss2.wav"
+    }
     self.SoundTbl_Pain =
-    "vj_recb/flyclaw/fl_dam.wav"
+        "vj_recb/flyclaw/fl_dam.wav"
 
     self.SoundTbl_Death =
-    "vj_recb/flyclaw/fl_out.wav"
+        "vj_recb/flyclaw/fl_out.wav"
 
     self.SoundTbl_Impact = {
-    "vj_recb/shared/hit_flesh1.wav",
-    "vj_recb/shared/hit_flesh2.wav",
-    "vj_recb/shared/hit_flesh3.wav",
-    "vj_recb/shared/hit_flesh4.wav"
-}
+        "vj_recb/shared/hit_flesh1.wav",
+        "vj_recb/shared/hit_flesh2.wav",
+        "vj_recb/shared/hit_flesh3.wav",
+        "vj_recb/shared/hit_flesh4.wav"
+    }
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
@@ -88,28 +87,23 @@ function ENT:Init()
     self:Flyclaw_Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnFlinch(dmginfo,hitgroup,status)
+function ENT:OnFlinch(dmginfo, hitgroup, status)
     if status == "Init" then
-    if dmginfo:GetDamage() > 30 then
-        self.AnimTbl_Flinch = ACT_BIG_FLINCH
-    else
-        self.AnimTbl_Flinch = ACT_SMALL_FLINCH
+        if dmginfo:GetDamage() > 30 then
+            self.AnimTbl_Flinch = ACT_BIG_FLINCH
+        else
+            self.AnimTbl_Flinch = ACT_SMALL_FLINCH
         end
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnDeath(dmginfo,hitgroup,status)
+function ENT:OnDeath(dmginfo, hitgroup, status)
     if status == "Init" then
         VJ_RECB_DeathCode(self)
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:OnCreateDeathCorpse(dmginfo,hitgroup,corpse)
+function ENT:OnCreateDeathCorpse(dmginfo, hitgroup, corpse)
     corpse:SetMoveType(MOVETYPE_STEP)
-    VJ_RECB_ApplyCorpse(self,corpse)
+    VJ_RECB_ApplyCorpse(self, corpse)
 end
-/*-----------------------------------------------
-    *** Copyright (c) 2012-2026 by DrVrej, All rights reserved. ***
-    No parts of this code or any of its contents may be reproduced, copied, modified or adapted,
-    without the prior written consent of the author, unless otherwise indicated for stand-alone materials.
------------------------------------------------*/
