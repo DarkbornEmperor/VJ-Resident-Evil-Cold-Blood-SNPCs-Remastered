@@ -12,12 +12,12 @@ ENT.BloodColor = VJ.BLOOD_COLOR_RED
 ENT.BloodParticle = "vj_recb_blood_red"
 ENT.BloodDecal = "VJ_RECB_Blood_Red"
 ENT.HullType = HULL_TINY
-//ENT.MovementType = VJ_MOVETYPE_AERIAL
+ENT.MovementType = VJ_MOVETYPE_AERIAL
 ENT.Aerial_FlyingSpeed_Calm = 200
 ENT.Aerial_FlyingSpeed_Alerted = 200
 ENT.Aerial_AnimTbl_Calm = ACT_WALK
 ENT.Aerial_AnimTbl_Alerted = ACT_WALK
-//ENT.AA_GroundLimit = 1
+ENT.AA_GroundLimit = 200
 ENT.CanFlinch = true
 ENT.AnimTbl_Flinch = ACT_SMALL_FLINCH
 ENT.HasMeleeAttack = true
@@ -76,7 +76,7 @@ function ENT:Crow_Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
-    self:SetCollisionBounds(Vector(5, 5, 88), Vector(-5, -5, 0))
+    self:SetCollisionBounds(Vector(5, 5, 8), Vector(-5, -5, 0))
     self:Crow_Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -86,9 +86,10 @@ end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnDeath(dmginfo, hitgroup, status)
     if status == "Init" then
-        //self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
         VJ_RECB_DeathCode(self)
         VJ_RECB_StaticCorpseCheck(self)
+    elseif status == "DeathAnim" then
+        self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------

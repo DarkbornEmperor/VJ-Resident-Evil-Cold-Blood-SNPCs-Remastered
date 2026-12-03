@@ -646,13 +646,13 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
         elseif self.Zombie_HasBeenKnocked then
             self.AnimTbl_Death = ACT_DIE_FRONTSIDE
         end
+        if self.MovementType == VJ_MOVETYPE_STATIONARY then
+            self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
+        end
     elseif status == "Init" then
         self:ResetGrapple()
         VJ_RECB_DeathCode(self)
         VJ_RECB_StaticCorpseCheck(self)
-        if self.MovementType == VJ_MOVETYPE_STATIONARY then
-            self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
-        end
         if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
         if math_random(1,2) == 1 && self.Zombie_CanTorsoGib && !self.Zombie_TorsoGibbed && !self.Zombie_HasBeenKnocked && !self.Zombie_Crippled && (dmginfo:IsExplosionDamage() or (dmginfo:IsDamageType(DMG_SLASH) && dmginfo:GetDamageForce():Length() > 800)) then
             self.Zombie_TorsoGibbed = true

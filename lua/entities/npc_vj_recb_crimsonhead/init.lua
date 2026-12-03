@@ -228,12 +228,12 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
         else
             self.AnimTbl_Death = deathDef
         end
-    elseif status == "Init" then
-        VJ_RECB_DeathCode(self)
-        VJ_RECB_StaticCorpseCheck(self)
         if self.MovementType == VJ_MOVETYPE_STATIONARY then
             self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
         end
+    elseif status == "Init" then
+        VJ_RECB_DeathCode(self)
+        VJ_RECB_StaticCorpseCheck(self)
         if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
         if dmginfo:GetDamageForce():Length() < 800 then return end
         if hitgroup == HITGROUP_HEAD then
