@@ -615,7 +615,7 @@ end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Cripple()
     self:SetHullType(HULL_TINY)
-    self:SetCollisionBounds(Vector(13, 13, 25),Vector(-13, -13, 0))
+    self:SetCollisionBounds(Vector(13, 13, 25), Vector(-13, -13, 0))
     self.ControllerParams = {
         CameraMode = 1,
         ThirdP_Offset = Vector(30, 25, -15),

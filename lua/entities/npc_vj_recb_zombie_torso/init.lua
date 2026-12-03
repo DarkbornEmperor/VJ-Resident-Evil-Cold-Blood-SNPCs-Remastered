@@ -70,7 +70,7 @@ end
 function ENT:Init()
     self:ZombieVoices()
     self:Zombie_Init()
-    self:SetCollisionBounds(Vector(13, 13, 25),Vector(-13, -13, 0))
+    self:SetCollisionBounds(Vector(13, 13, 25), Vector(-13, -13, 0))
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Zombie_Init()
