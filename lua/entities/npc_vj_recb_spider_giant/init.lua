@@ -59,7 +59,7 @@ function ENT:OnInput(key, activator, caller, data)
         self:ExecuteMeleeAttack()
     elseif key == "range" then
         self:ExecuteRangeAttack()
-        ParticleEffectAttach("vj_recb_spider_spit", PATTACH_POINT_FOLLOW, self, self:LookupAttachment("mouth"))
+        ParticleEffect("vj_recb_spider_spit", self:GetAttachment(self:LookupAttachment("mouth")).Pos, self:GetAngles())
     elseif key == "death" then
         VJ.EmitSound(self, "vj_recb/spider/sp_bodyfall.wav", 75, 100)
     end

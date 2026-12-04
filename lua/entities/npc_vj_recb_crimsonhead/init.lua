@@ -62,8 +62,8 @@ local math_random = math.random
 function ENT:OnInput(key, activator, caller, data)
     if key == "step" then
         self:PlayFootstepSound()
-    elseif key == "step_getup" then
-        VJ.EmitSound(self, "vj_recb/zombie/footstep" .. math_random(1,3) .. ".wav", 70, 100)
+    /*elseif key == "step_getup" then
+        VJ.EmitSound(self, "vj_recb/zombie/footstep" .. math_random(1,3) .. ".wav", 70, 100)*/
     elseif key == "melee" then
         self:ExecuteMeleeAttack()
     elseif key == "death_knee" then

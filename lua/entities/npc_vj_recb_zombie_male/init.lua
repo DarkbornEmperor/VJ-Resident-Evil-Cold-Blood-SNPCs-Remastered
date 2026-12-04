@@ -80,8 +80,8 @@ local math_rand = math.Rand
 function ENT:OnInput(key, activator, caller, data)
     if key == "step" then
         self:PlayFootstepSound()
-    elseif key == "step_getup" then
-        VJ.EmitSound(self, "vj_recb/zombie/footstep" .. math_random(1,3) .. ".wav", 70, 100)
+    /*elseif key == "step_getup" then
+        VJ.EmitSound(self, "vj_recb/zombie/footstep" .. math_random(1,3) .. ".wav", 70, 100)*/
     elseif key == "melee" then
         self.MeleeAttackDamageDistance = 40
         self:ExecuteMeleeAttack()
@@ -89,7 +89,7 @@ function ENT:OnInput(key, activator, caller, data)
         self.MeleeAttackDamageDistance = 60
         self:ExecuteMeleeAttack()
         VJ.EmitSound(self, "vj_recb/zombie/vomit.wav", 75, 100)
-        ParticleEffectAttach("vj_recb_vomit", PATTACH_POINT_FOLLOW, self, self:LookupAttachment("mouth"))
+        ParticleEffect("vj_recb_vomit", self:GetAttachment(self:LookupAttachment("mouth")).Pos, self:GetAngles())
     elseif key == "death_knee" then
         VJ.EmitSound(self, "vj_recb/zombie/zom_knee.wav", 75, 100)
     elseif key == "death" then
@@ -382,8 +382,11 @@ function ENT:OnMeleeAttackExecute(status, ent, isProp)
         local curAct = self:GetSequenceActivity(self:GetIdealSequence())
         if self:IsOnFire() then ent:Ignite(math_rand(3,5)) end
         if !isProp && (curAct == ACT_MELEE_ATTACK1 or curAct == ACT_SPECIAL_ATTACK1) then
-            if ent.IsVJBaseSNPC && VJ.PICK(ent.BloodParticle) then ParticleEffectAttach(VJ.PICK(ent.BloodParticle), PATTACH_POINT_FOLLOW, self, self:LookupAttachment("mouth"))
-            elseif ent.VJ_ID_Living && !ent.IsVJBaseSNPC then ParticleEffectAttach("blood_impact_red_01", PATTACH_POINT_FOLLOW, self, self:LookupAttachment("mouth")) end
+            local att = self:GetAttachment(self:LookupAttachment("mouth")).Pos
+            local myAng = self:GetAngles()
+            local bloodParticle = VJ.PICK(ent.BloodParticle)
+            if ent.IsVJBaseSNPC && bloodParticle then ParticleEffect(bloodParticle, att, myAng)
+            elseif ent.VJ_ID_Living && !ent.IsVJBaseSNPC then ParticleEffect("blood_impact_red_01", att, myAng) end
         end
         if curAct == ACT_MELEE_ATTACK1 or curAct == ACT_SPECIAL_ATTACK1 then
             if !ent.Zombie_Grappled then

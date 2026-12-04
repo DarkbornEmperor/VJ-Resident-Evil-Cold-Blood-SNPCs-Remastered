@@ -104,7 +104,7 @@ function ENT:Hunter_Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
-    self:SetSkin(math_random(0,1))
+    self:SetBodygroup(0, math_random(0,1))
     self:SetCollisionBounds(Vector(16, 16, 70), Vector(-16, -16, 0))
     self:Hunter_Init()
 end
@@ -143,7 +143,12 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
             self.HasDeathSounds = false
             ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, self:GetAngles())
             VJ.EmitSound(self, "vj_recb/zombie/zom_headburst.wav", 75, 100)
-            self:SetBodygroup(0,1)
+            local myBG = self:GetBodygroup(0)
+            if myBG == 0 then
+                self:SetBodygroup(0,2)
+            elseif myBG == 1 then
+                self:SetBodygroup(0,3)
+            end
 
             /*if self.HasGibOnDeathEffects then
                 local bloodEffect = ents.Create("info_particle_system")
