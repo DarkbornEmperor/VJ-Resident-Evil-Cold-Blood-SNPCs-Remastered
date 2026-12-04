@@ -470,44 +470,32 @@ function ENT:OnDamaged(dmginfo, hitgroup, status)
     if status == "PostDamage" then
         if self.Zombie_CanBeKnocked && !self.Zombie_HasBeenKnocked && math_random(1,14) == 1 && curTime > self.Zombie_NextKnockTimeT && !self.Zombie_Crippled && self:Health() > 0 then
             self:PlayAnim(ACT_ARM, true, false)
-            self.MovementType = VJ_MOVETYPE_STATIONARY
-            self.CanTurnWhileStationary = false
             self.HasPoseParameterLooking = false
-            self.CallForHelp = false
             self.Zombie_HasBeenKnocked = true
             self.Zombie_CanBeKnocked = false
-            self:AddFlags(FL_NOTARGET)
             self.HasIdleSounds = false
-            self.HasBreathSound = false
             self.EnemyDetection = false
-            self.HasMeleeAttack = false
+            self:AddFlags(FL_NOTARGET)
+            self:SetState(VJ_STATE_ONLY_ANIMATION_NOATTACK)
 
             timer.Simple(math_rand(GetConVar("VJ_RECB_Zombie_GetUpTime1"):GetInt(), GetConVar("VJ_RECB_Zombie_GetUpTime2"):GetInt()), function()
-                if IsValid(self) && !self.DeathAnimationCodeRan then
+                if IsValid(self) && !self.Dead then
                     if !self.Zombie_Crippled then
                         self:PlayAnim(ACT_HOP, true, false)
                         animTime = VJ.AnimDuration(self, ACT_HOP)
                     elseif self.Zombie_Crippled then
                         self:PlayAnim(ACT_SPECIAL_ATTACK1, true, false)
-                        //self:SetCollisionBounds(Vector(13, 13, 25), Vector(-13, -13, 0))
                         animTime = VJ.AnimDuration(self, ACT_SPECIAL_ATTACK1)
                     end
                     self.HasPoseParameterLooking = true
-                    self.CallForHelp = true
                     self.Zombie_HasBeenKnocked = false
                     self.Zombie_CanBeKnocked = true
-                    self:RemoveFlags(FL_NOTARGET)
                     self.HasIdleSounds = true
-                    self.HasBreathSound = true
+                    self.EnemyDetection = true
+                    self:RemoveFlags(FL_NOTARGET)
                     self.Zombie_NextKnockTimeT = curTime + math_rand(5,10)
+                    timer.Simple(animTime, function() if IsValid(self) then self:SetState() end end)
                 end
-                timer.Simple(animTime, function()
-                    if IsValid(self) && !self.DeathAnimationCodeRan then
-                        self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
-                        self.EnemyDetection = true
-                        self.HasMeleeAttack = true
-                    end
-                end)
             end)
         end
         if GetConVar("VJ_RECB_Dismember"):GetInt() == 0 then return end
