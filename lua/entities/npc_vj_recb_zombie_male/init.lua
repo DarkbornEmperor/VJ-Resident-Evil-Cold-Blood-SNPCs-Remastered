@@ -363,15 +363,16 @@ function ENT:OnMeleeAttack(status, enemy)
             self.SoundTbl_MeleeAttackExtra = meleeBite
             return
         end
-        self.AnimTbl_MeleeAttack = ACT_MELEE_ATTACK1
-        self.MeleeAttackDamageType = DMG_SLASH
-        self.MeleeAttackDamage = 25
-        self.SoundTbl_MeleeAttackExtra = meleeBite
-        if math_random(1,4) == 1 then
+        if math_random(1,3) == 1 then
             self.AnimTbl_MeleeAttack = ACT_MELEE_ATTACK2
             self.MeleeAttackDamageType = DMG_ACID
             self.MeleeAttackDamage = 20
             self.SoundTbl_MeleeAttackExtra = "vj_recb/zombie/vomit_floor.wav"
+        else
+            self.AnimTbl_MeleeAttack = ACT_MELEE_ATTACK1
+            self.MeleeAttackDamageType = DMG_SLASH
+            self.MeleeAttackDamage = 25
+            self.SoundTbl_MeleeAttackExtra = meleeBite
         end
     end
 end
@@ -401,7 +402,7 @@ function ENT:OnMeleeAttackExecute(status, ent, isProp)
         if self.Zombie_Crippled or self:GetSequenceActivity(self:GetIdealSequence()) == ACT_MELEE_ATTACK2 then return end
         self.AttackAnimTime = 0
         self:StopAttacks(false)
-        self:PlayAnim((self.Zombie_IsBeta && "flinch") or"lunge_1", true, false)
+        self:PlayAnim((self.Zombie_IsBeta && ACT_SMALL_FLINCH) or ACT_MELEE_ATTACK_SWING, true, false)
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -649,6 +650,9 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
         if self.MovementType == VJ_MOVETYPE_STATIONARY then
             self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
         end
+        if self.Zombie_TorsoGibbed then
+            self:RemoveAllDecals()
+        end
     elseif status == "Init" then
         self:ResetGrapple()
         VJ_RECB_DeathCode(self)
@@ -772,7 +776,6 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnCreateDeathCorpse(dmginfo, hitgroup, corpse)
-    corpse:SetMoveType(MOVETYPE_STEP)
     VJ_RECB_ApplyCorpse(self, corpse)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------

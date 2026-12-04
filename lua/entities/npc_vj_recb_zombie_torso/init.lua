@@ -292,6 +292,5 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnCreateDeathCorpse(dmginfo, hitgroup, corpse)
-    corpse:SetMoveType(MOVETYPE_STEP)
     VJ_RECB_ApplyCorpse(self, corpse)
 end
