@@ -93,12 +93,12 @@ util.PrecacheModel("models/vj_recb/dog.mdl")
 util.PrecacheModel("models/vj_recb/hunter_2.mdl")
 util.PrecacheModel("models/vj_recb/pursuer.mdl")*/
 
--- Decals --
+-- Decals
 game.AddDecal("VJ_RECB_Blood_Red", {"vj_recb/decals/blood01", "vj_recb/decals/blood02", "vj_recb/decals/blood03", "vj_recb/decals/blood04", "vj_recb/decals/blood05", "vj_recb/decals/blood06", "vj_recb/decals/blood07", "vj_recb/decals/blood08"})
 game.AddDecal("VJ_RECB_Blood_Yellow", {"vj_recb/decals/yblood01", "vj_recb/decals/yblood02", "vj_recb/decals/yblood03", "vj_recb/decals/yblood04", "vj_recb/decals/yblood05", "vj_recb/decals/yblood06"})
 game.AddDecal("VJ_RECB_Spider_Spit", "vj_recb/decals/spit")
 
--- Particles --
+-- Particles
 VJ.AddParticle("particles/vj_recb_particles.pcf", {
     "vj_recb_blood_red",
     "vj_recb_blood_red_large",
@@ -110,7 +110,7 @@ VJ.AddParticle("particles/vj_recb_particles.pcf", {
     "vj_recb_spider_spit"
 })
 
--- Main ConVars --
+-- Main ConVars
 VJ.AddConVar("VJ_RECB_BossMusic", 1, bit_bor(FCVAR_ARCHIVE, FCVAR_NOTIFY))
 VJ.AddConVar("VJ_RECB_Gib", 1, bit_bor(FCVAR_ARCHIVE, FCVAR_NOTIFY))
 VJ.AddConVar("VJ_RECB_Dismember", 1, bit_bor(FCVAR_ARCHIVE, FCVAR_NOTIFY))
@@ -119,7 +119,7 @@ VJ.AddConVar("VJ_RECB_Zombie_GetUpTime2", 10, bit_bor(FCVAR_ARCHIVE, FCVAR_NOTIF
 VJ.AddConVar("VJ_RECB_Knocked", 1, bit_bor(FCVAR_ARCHIVE, FCVAR_NOTIFY))
 VJ.AddConVar("VJ_RECB_CerberusSleep", 0, bit_bor(FCVAR_ARCHIVE, FCVAR_NOTIFY))
 
--- Map Spawner ConVars --
+-- Map Spawner ConVars
 VJ.AddClientConVar("VJ_RECB_MapSpawner_Music", 1, "Music For Map Spawner")
 VJ.AddClientConVar("VJ_RECB_MapSpawner_Ambience", 1, "Ambience For Map Spawner")
 VJ.AddClientConVar("VJ_RECB_MapSpawner_MusicVolume", 50, "Adjust Music Volume For Map Spawner")
@@ -147,7 +147,6 @@ if CLIENT then
             panel:Help("#vjbase.menu.general.admin.only")
             panel:Help("#vjbase.menu.general.npc.note.future")
             panel:AddControl("Button", {Text = "#vjbase.menu.general.reset.everything", Command = "VJ_RECB_BossMusic 1\nVJ_RECB_Gib 1\nVJ_RECB_Dismember 1\nVJ_RECB_Knocked 1\nVJ_RECB_CerberusSleep 1\nVJ_RECB_Zombie_GetUpTime1 5\nVJ_RECB_Zombie_GetUpTime2 10"})
-            panel:ControlHelp("Note: Only future spawned SNPCs will be affected.")
             panel:Help("Server-Side Options:")
             panel:CheckBox("Enable Boss Music?", "VJ_RECB_BossMusic")
             panel:CheckBox("Enable Cerberus Sleeping?", "VJ_RECB_CerberusSleep")
