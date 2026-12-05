@@ -184,37 +184,37 @@ function ENT:Dismember(hitgroup)
         self:SetBodygroup(0,2)
         self:SetBodygroup(1,2)
         self:SetBodygroup(7,0)
-        self:RemoveAllDecals()
+        if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_CHEST then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("chest")).Pos, self:GetAngles())
         VJ.EmitSound(self, "vj_recb/zombie/zom_armlost.wav", 75, 100)
         if myBG != 2 then self:SetBodygroup(0,0) end
         self:SetBodygroup(4,1)
-        self:RemoveAllDecals()
+        if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_LEFTARM then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("larm")).Pos, self:GetAngles())
         VJ.EmitSound(self, "vj_recb/zombie/zom_armlost.wav", 75, 100)
         if myBG != 2 then self:SetBodygroup(0,0) end
         self:SetBodygroup(6,1)
-        self:RemoveAllDecals()
+        if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_RIGHTARM then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("rarm")).Pos, self:GetAngles())
         VJ.EmitSound(self, "vj_recb/zombie/zom_armlost.wav", 75, 100)
         if myBG != 2 then self:SetBodygroup(0,0) end
         self:SetBodygroup(5,1)
-        self:RemoveAllDecals()
+        if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_LEFTLEG then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("lleg")).Pos, self:GetAngles())
         VJ.EmitSound(self, "vj_recb/zombie/zom_leglost.wav", 75, 100)
         if myBG != 2 then self:SetBodygroup(0,0) end
         self:SetBodygroup(3,1)
-        self:RemoveAllDecals()
+        if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_RIGHTLEG then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("rleg")).Pos, self:GetAngles())
         VJ.EmitSound(self, "vj_recb/zombie/zom_leglost.wav", 75, 100)
         if myBG != 2 then self:SetBodygroup(0,0) end
         self:SetBodygroup(2,1)
-        self:RemoveAllDecals()
+        if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -247,6 +247,7 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
                 self:SetBodygroup(7,0)
                 self:SetBodygroup(1,3)
             end
+            if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
 
         elseif hitgroup == HITGROUP_CHEST then
             if !self.CrimsonHead_Chest_Damaged then

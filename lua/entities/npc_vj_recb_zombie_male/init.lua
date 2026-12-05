@@ -421,11 +421,12 @@ function ENT:Grapple()
         curEnt:SetMoveType(MOVETYPE_NONE)
         curEnt:SetState(VJ_STATE_ONLY_ANIMATION)
         curEnt:ForceSetEnemy(self, true, true)
-        curEnt:SetTurnTarget(self)
+        curEnt:SetTurnTarget(self, 1)
     end
     if curEnt:IsPlayer() then
+        local angleDir = self:EyePos() - curEnt:GetShootPos()
         curEnt:SetMoveType(MOVETYPE_NONE)
-        curEnt:SetEyeAngles(Angle(ang.x, (self:GetPos() - curEnt:GetPos()):Angle().y, ang.z))
+        curEnt:SetEyeAngles(angleDir:Angle())
     end
     if (curEnt:IsNPC() or curEnt:IsNextBot()) && !curEnt.IsVJBaseSNPC then
         if !curEnt:IsNextBot() then curEnt:StopMoving() end
@@ -460,7 +461,7 @@ end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnFlinch(dmginfo, hitgroup, status)
     if status == "Init" then
-        return self.Zombie_Crippled or self.Zombie_HasBeenKnocked or self:GetSequence() == self:LookupSequence("floor_getup") -- If we are crawling then DO NOT flinch!
+        return self.Zombie_Crippled or self:GetState() == VJ_STATE_ONLY_ANIMATION_NOATTACK -- If we are doing certain activities then DO NOT flinch!
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -561,7 +562,7 @@ function ENT:Dismember(hitgroup)
             self:SetBodygroup(self.Zombie_HeadBG, 2)
             self:SetBodygroup(7,0)
         end
-        self:RemoveAllDecals()
+        if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_CHEST then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("chest")).Pos, self:GetAngles())
         VJ.EmitSound(self, "vj_recb/zombie/zom_armlost.wav", 75, 100)
@@ -569,7 +570,7 @@ function ENT:Dismember(hitgroup)
             if myBG != 2 then self:SetBodygroup(0,0) end
             self:SetBodygroup(self.Zombie_ChestBG, 1)
         end
-        self:RemoveAllDecals()
+        if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_LEFTARM then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("larm")).Pos, self:GetAngles())
         VJ.EmitSound(self, "vj_recb/zombie/zom_armlost.wav", 75, 100)
@@ -577,7 +578,7 @@ function ENT:Dismember(hitgroup)
             if myBG != 2 then self:SetBodygroup(0,0) end
             self:SetBodygroup(self.Zombie_LArmBG, 1)
         end
-        self:RemoveAllDecals()
+        if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_RIGHTARM then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("rarm")).Pos, self:GetAngles())
         VJ.EmitSound(self, "vj_recb/zombie/zom_armlost.wav", 75, 100)
@@ -585,7 +586,7 @@ function ENT:Dismember(hitgroup)
             if myBG != 2 then self:SetBodygroup(0,0) end
             self:SetBodygroup(self.Zombie_RArmBG, 1)
         end
-        self:RemoveAllDecals()
+        if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_LEFTLEG then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("lleg")).Pos, self:GetAngles())
         VJ.EmitSound(self, "vj_recb/zombie/zom_leglost.wav", 75, 100)
@@ -593,7 +594,7 @@ function ENT:Dismember(hitgroup)
             if myBG != 2 then self:SetBodygroup(0,0) end
             self:SetBodygroup(self.Zombie_LLegBG, 1)
         end
-        self:RemoveAllDecals()
+        if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_RIGHTLEG then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("rleg")).Pos, self:GetAngles())
         VJ.EmitSound(self, "vj_recb/zombie/zom_leglost.wav", 75, 100)
@@ -601,7 +602,7 @@ function ENT:Dismember(hitgroup)
             if myBG != 2 then self:SetBodygroup(0,0) end
             self:SetBodygroup(self.Zombie_RLegBG, 1)
         end
-        self:RemoveAllDecals()
+        if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -638,12 +639,6 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
         elseif self.Zombie_HasBeenKnocked then
             self.AnimTbl_Death = ACT_DIE_FRONTSIDE
         end
-        if self.MovementType == VJ_MOVETYPE_STATIONARY then
-            self:DoChangeMovementType(VJ_MOVETYPE_GROUND)
-        end
-        if self.Zombie_TorsoGibbed then
-            self:RemoveAllDecals()
-        end
     elseif status == "Init" then
         self:ResetGrapple()
         VJ_RECB_DeathCode(self)
@@ -661,6 +656,7 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
                 self:SetBodygroup(7,0)
             end
             VJ.EmitSound(self, "vj_recb/zombie/zom_headburst.wav", 75, 100)
+            if self.DeathAnimationCodeRan then self:RemoveAllDecals() end
 
             local att = self:GetAttachment(self:LookupAttachment("torso"))
             local myAng = self:GetAngles()
@@ -712,6 +708,7 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
                 self:SetBodygroup(7,0)
             end
             self:SetBodygroup(self.Zombie_HeadBG, self.Zombie_HeadBGGib)
+            if self.DeathAnimationCodeRan then self:RemoveAllDecals() end
 
             local myMDL = self:GetModel()
         elseif hitgroup == HITGROUP_CHEST then
