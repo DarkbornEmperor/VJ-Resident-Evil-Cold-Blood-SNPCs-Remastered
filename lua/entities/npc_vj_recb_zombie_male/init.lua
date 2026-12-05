@@ -98,6 +98,25 @@ function ENT:OnInput(key, activator, caller, data)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
+    -- Getting up animation
+    if VJ_CVAR_AI_ENABLED && math_random(1,3) == 1 then
+        local anim = VJ.PICK({ACT_STAND, ACT_SIGNAL1, ACT_HOP, ACT_GET_UP_STAND})
+        timer.Simple(0, function()
+            if IsValid(self) then
+                if VJ.AnimExists(self, ACT_STAND) then
+                    self:PlayAnim(anim, true, false)
+                else
+                    self:PlayAnim(ACT_SIGNAL1, true, false)
+                end
+                self:SetState(VJ_STATE_ONLY_ANIMATION_NOATTACK)
+            end
+        end)
+        timer.Simple(VJ.AnimDuration(self, (VJ.AnimExists(self, ACT_STAND) && anim) or ACT_SIGNAL1), function()
+            if IsValid(self) then
+                self:SetState()
+            end
+        end)
+    end
     local myMDL = self:GetModel()
     if myMDL == "models/vj_recb/b2/zombie.mdl" or myMDL == "models/vj_recb/b3/zombie_researcher.mdl" then
         if myMDL == "models/vj_recb/b2/zombie.mdl" then
@@ -402,7 +421,7 @@ function ENT:OnMeleeAttackExecute(status, ent, isProp)
             end
         end
     elseif status == "Miss" then
-        if self.Zombie_Crippled or self:GetSequenceActivity(self:GetIdealSequence()) == ACT_MELEE_ATTACK2 then return end
+        if self.Zombie_Crippled or self:GetSequenceActivity(self:GetIdealSequence()) == ACT_MELEE_ATTACK2 or self:GetModel() == "models/vj_recb/b1/zombie_hunk.mdl" then return end
         self.AttackAnimTime = 0
         self:StopAttacks(false)
         self:PlayAnim((self.Zombie_IsBeta && ACT_SMALL_FLINCH) or ACT_MELEE_ATTACK_SWING, true, false)

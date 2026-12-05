@@ -74,6 +74,21 @@ function ENT:OnInput(key, activator, caller, data)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
+    -- Getting up animation
+    if VJ_CVAR_AI_ENABLED && math_random(1,3) == 1 then
+        local anim = VJ.PICK({ACT_SIGNAL1, ACT_GET_UP_STAND})
+        timer.Simple(0, function()
+            if IsValid(self) then
+                self:PlayAnim(anim, true, false)
+                self:SetState(VJ_STATE_ONLY_ANIMATION_NOATTACK)
+            end
+        end)
+        timer.Simple(VJ.AnimDuration(self, anim), function()
+            if IsValid(self) then
+                self:SetState()
+            end
+        end)
+    end
     self:ZombieVoices()
     self:CrimsonHead_Init()
 end

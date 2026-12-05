@@ -171,7 +171,7 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
         VJ_RECB_DeathCode(self)
         VJ_RECB_StaticCorpseCheck(self)
         if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
-        if dmginfo:GetDamageForce():Length() < 800 then return end
+        if dmginfo:GetDamageForce():Length() < 800 or self:GetModel() == "models/vj_recb/b1/cerberus.mdl" then return end
         if hitgroup == HITGROUP_HEAD then
             self.HasDeathSounds = false
             ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, self:GetAngles())
