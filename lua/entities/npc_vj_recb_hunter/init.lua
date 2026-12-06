@@ -110,7 +110,8 @@ function ENT:Init()
 end
 -----------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnCallForHelp(ally)
-    self:PlayAnim("scream",true,false,true)
+    if self:IsBusy() or !VJ.AnimExists(self, ACT_SIGNAL1) then return end
+    self:PlayAnim(ACT_SIGNAL1, true, false, true)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:MeleeAttackTraceDirection()
@@ -149,19 +150,7 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
             elseif myBG == 1 then
                 self:SetBodygroup(0,3)
             end
-
-            /*if self.HasGibOnDeathEffects then
-                local bloodEffect = ents.Create("info_particle_system")
-                bloodEffect:SetKeyValue("effect_name", "blood_advisor_pierce_spray")
-                bloodEffect:SetPos(self:GetAttachment(self:LookupAttachment("head")).Pos)
-                bloodEffect:SetAngles(self:GetAttachment(self:LookupAttachment("head")).Ang)
-                bloodEffect:SetParent(self)
-                bloodEffect:Fire("SetParentAttachment", "head")
-                bloodEffect:Spawn()
-                bloodEffect:Activate()
-                bloodEffect:Fire("Start", nil, 0)
-                bloodEffect:Fire("Kill", nil, 5)
-            end*/
+            if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
         end
     end
 end

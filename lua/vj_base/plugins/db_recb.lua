@@ -219,10 +219,11 @@ end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function VJ_RECB_ApplyCorpse(ent, corpse)
     if !VJ_CVAR_AI_ENABLED then corpse:Remove() return end
+    local entMDL = ent:GetModel()
     corpse.VJ_RECB_Corpse = true
     //corpse.PhysgunDisabled = true
-    corpse:ResetSequence(ent:GetSequence())
-    corpse:SetCycle(1)
+    corpse:ResetSequence((entMDL == "models/vj_recb/b3/dog.mdl" && "die_end") or ent:GetSequence())
+    corpse:SetCycle((entMDL == "models/vj_recb/b3/dog.mdl" && 0) or 1)
     corpse:SetMoveType(ent:GetMoveType())
     corpse:SetCollisionGroup(ent.DeathCorpseCollisionType)
     local minBounds, maxBounds = ent:GetCollisionBounds()

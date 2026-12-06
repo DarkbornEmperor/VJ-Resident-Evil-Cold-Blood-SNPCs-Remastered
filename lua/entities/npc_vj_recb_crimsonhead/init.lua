@@ -194,39 +194,40 @@ end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Dismember(hitgroup)
     local myBG = self:GetBodygroup(0)
+    local myAng = self:GetAngles()
     if hitgroup == HITGROUP_HEAD then
-        ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, self:GetAngles())
+        ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, myAng)
         VJ.EmitSound(self, "vj_recb/zombie/zom_neck_break.wav", 75, 100)
         self:SetBodygroup(0,2)
         self:SetBodygroup(1,2)
         self:SetBodygroup(7,0)
         if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_CHEST then
-        ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("chest")).Pos, self:GetAngles())
+        ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("chest")).Pos, myAng)
         VJ.EmitSound(self, "vj_recb/zombie/zom_armlost.wav", 75, 100)
         if myBG != 2 then self:SetBodygroup(0,0) end
         self:SetBodygroup(4,1)
         if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_LEFTARM then
-        ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("larm")).Pos, self:GetAngles())
+        ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("larm")).Pos, myAng)
         VJ.EmitSound(self, "vj_recb/zombie/zom_armlost.wav", 75, 100)
         if myBG != 2 then self:SetBodygroup(0,0) end
         self:SetBodygroup(6,1)
         if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_RIGHTARM then
-        ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("rarm")).Pos, self:GetAngles())
+        ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("rarm")).Pos, myAng)
         VJ.EmitSound(self, "vj_recb/zombie/zom_armlost.wav", 75, 100)
         if myBG != 2 then self:SetBodygroup(0,0) end
         self:SetBodygroup(5,1)
         if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_LEFTLEG then
-        ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("lleg")).Pos, self:GetAngles())
+        ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("lleg")).Pos, myAng)
         VJ.EmitSound(self, "vj_recb/zombie/zom_leglost.wav", 75, 100)
         if myBG != 2 then self:SetBodygroup(0,0) end
         self:SetBodygroup(3,1)
         if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_RIGHTLEG then
-        ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("rleg")).Pos, self:GetAngles())
+        ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("rleg")).Pos, myAng)
         VJ.EmitSound(self, "vj_recb/zombie/zom_leglost.wav", 75, 100)
         if myBG != 2 then self:SetBodygroup(0,0) end
         self:SetBodygroup(2,1)
@@ -285,19 +286,6 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
             if !self.Crippled then
                 self:Dismember(hitgroup)
             end
-
-            /*if self.HasGibOnDeathEffects then
-                local bloodEffect = ents.Create("info_particle_system")
-                bloodEffect:SetKeyValue("effect_name", "blood_advisor_pierce_spray")
-                bloodEffect:SetPos(self:GetAttachment(self:LookupAttachment("head")).Pos)
-                bloodEffect:SetAngles(self:GetAttachment(self:LookupAttachment("head")).Ang)
-                bloodEffect:SetParent(self)
-                bloodEffect:Fire("SetParentAttachment", "head")
-                bloodEffect:Spawn()
-                bloodEffect:Activate()
-                bloodEffect:Fire("Start", nil, 0)
-                bloodEffect:Fire("Kill", nil, 5)
-            end*/
         end
     end
 end

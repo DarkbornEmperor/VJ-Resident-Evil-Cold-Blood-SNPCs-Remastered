@@ -140,20 +140,8 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
             ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, self:GetAngles())
             VJ.EmitSound(self, "vj_recb/zombie/zom_headburst.wav", 75, 100)
             self:SetBodygroup(0,1)
-
-            /*if self.HasGibOnDeathEffects then
-                local bloodEffect = ents.Create("info_particle_system")
-                bloodEffect:SetKeyValue("effect_name", "blood_advisor_pierce_spray")
-                bloodEffect:SetPos(self:GetAttachment(self:LookupAttachment("head")).Pos)
-                bloodEffect:SetAngles(self:GetAttachment(self:LookupAttachment("head")).Ang)
-                bloodEffect:SetParent(self)
-                bloodEffect:Fire("SetParentAttachment", "head")
-                bloodEffect:Spawn()
-                bloodEffect:Activate()
-                bloodEffect:Fire("Start", nil, 0)
-                bloodEffect:Fire("Kill", nil, 5)
-            end*/
         end
+        if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
