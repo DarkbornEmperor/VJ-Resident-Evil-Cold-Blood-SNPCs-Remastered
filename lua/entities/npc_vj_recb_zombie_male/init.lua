@@ -639,7 +639,6 @@ function ENT:Cripple()
         "vj_recb/zombie/crawl.wav"
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
-local angDef = Angle()
 local vecZ20 = Vector(0, 0, -20)
 local deathHead = {ACT_DIE_HEADSHOT, ACT_DIE_GUTSHOT}
 local deathBeta = {ACT_DIESIMPLE, ACT_DIEFORWARD, ACT_DIE_GUTSHOT}
@@ -658,6 +657,8 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
             self.AnimTbl_Death = ACT_DIE_BACKSIDE
         elseif self.Zombie_HasBeenKnocked then
             self.AnimTbl_Death = ACT_DIE_FRONTSIDE
+        elseif self.Zombie_TorsoGibbed then
+            self.AnimTbl_Death = ACT_DIE_HEADSHOT
         end
     elseif status == "Init" then
         self:ResetGrapple()
@@ -698,7 +699,7 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
             /*for i = 0, torso:GetNumBodyGroups() -1 do
                 torso:SetBodygroup(i, self:GetBodygroup(i))
             end*/
-            if VJ_CVAR_AI_ENABLED && VJ.AnimExists(self, ACT_SIGNAL1) then
+            if VJ_CVAR_AI_ENABLED && math_random(1,2) == 1 && VJ.AnimExists(self, ACT_SIGNAL1) then
                 timer.Simple(0, function()
                     if IsValid(torso) then
                         torso:PlayAnim(ACT_SIGNAL1, true, false)

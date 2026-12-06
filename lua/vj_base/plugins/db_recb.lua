@@ -230,6 +230,7 @@ function VJ_RECB_ApplyCorpse(ent, corpse)
     corpse:SetCollisionBounds(Vector(minBounds.x, maxBounds.y, 5), Vector(-minBounds.x, -maxBounds.y, 0))
     corpse:SetSurroundingBounds(Vector(minBounds.x * 100, maxBounds.y * 100, 5 * 100), Vector(-minBounds.x * 100, -maxBounds.y * 100, 0))
 
+    if ent.BloodColor != "Red" then return end
     local bloodPool = ents.Create("prop_vj_animatable")
     bloodPool:SetModel("models/vj_recb/b3/blood.mdl")
     bloodPool:SetPos(corpse:GetPos())
