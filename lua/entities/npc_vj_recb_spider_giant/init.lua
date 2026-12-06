@@ -26,6 +26,7 @@ ENT.RangeAttackProjectiles = "obj_vj_recb_spider_spit"
 ENT.RangeAttackMaxDistance = 700
 ENT.RangeAttackMinDistance = 200
 ENT.TimeUntilRangeAttackProjectileRelease = false
+ENT.GibOnDeathFilter = false
 ENT.HasDeathAnimation = true
 ENT.AnimTbl_Death = ACT_DIESIMPLE
 ENT.DeathAnimationDecreaseLengthAmount = -1
@@ -91,15 +92,19 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
     if status == "Init" then
         VJ_RECB_DeathCode(self)
         VJ_RECB_StaticCorpseCheck(self)
-        if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
-        if dmginfo:GetDamageForce():Length() < 800 then return end
-        if hitgroup == HITGROUP_STOMACH then
-            ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("abdomen")).Pos, self:GetAngles())
-            VJ.EmitSound(self, "vj_recb/zombie/zom_headburst.wav", 75, 100)
-            self:SetBodygroup(0,1)
-            if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
-        end
     end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:HandleGibOnDeath(dmginfo, hitgroup)
+    if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
+    if dmginfo:GetDamageForce():Length() < 800 then return end
+    if hitgroup == HITGROUP_STOMACH then
+        ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("abdomen")).Pos, self:GetAngles())
+        VJ.EmitSound(self, "vj_recb/zombie/zom_headburst.wav", 75, 100)
+        self:SetBodygroup(0,1)
+        self:RemoveAllDecals()
+    end
+    return true, {AllowAnim = true, AllowCorpse = true, AllowSound = false}
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnCreateDeathCorpse(dmginfo, hitgroup, corpse)

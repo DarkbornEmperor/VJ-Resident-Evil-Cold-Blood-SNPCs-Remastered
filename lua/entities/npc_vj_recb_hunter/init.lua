@@ -34,6 +34,7 @@ ENT.LeapAttackExtraTimers = {1, 1.2, 1.4, 1.6}
 ENT.LeapAttackStopOnHit = true
 ENT.LeapAttackMaxDistance = 300
 ENT.LeapAttackMinDistance = 200
+ENT.GibOnDeathFilter = false
 ENT.HasDeathAnimation = true
 ENT.AnimTbl_Death = ACT_DIESIMPLE
 ENT.DeathAnimationDecreaseLengthAmount = -1
@@ -128,31 +129,35 @@ local deathHead = {ACT_DIE_HEADSHOT, ACT_DIE_GUTSHOT}
 local deathDef = {ACT_DIEBACKWARD, ACT_DIEFORWARD, ACT_DIESIMPLE}
 --
 function ENT:OnDeath(dmginfo, hitgroup, status)
-    if status == "DeathAnim" && self:GetModel() != "models/vj_recb/b3/hunter.mdl" then
+    if status == "Init" then
+        VJ_RECB_DeathCode(self)
+        VJ_RECB_StaticCorpseCheck(self)
+    elseif status == "DeathAnim" && self:GetModel() != "models/vj_recb/b3/hunter.mdl" then
         if hitgroup == HITGROUP_HEAD then
             self.AnimTbl_Death = deathHead
         else
             self.AnimTbl_Death = deathDef
         end
-    elseif status == "Init" then
-        VJ_RECB_DeathCode(self)
-        VJ_RECB_StaticCorpseCheck(self)
-        local myMDL = self:GetModel()
-        if GetConVar("VJ_RECB_Gib"):GetInt() == 0 or myMDL == "models/vj_recb/b1/hunter.mdl" or myMDL == "models/vj_recb/b3/hunter.mdl" then return end
-        if dmginfo:GetDamageForce():Length() < 800 then return end
-        if hitgroup == HITGROUP_HEAD then
-            self.HasDeathSounds = false
-            ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, self:GetAngles())
-            VJ.EmitSound(self, "vj_recb/zombie/zom_headburst.wav", 75, 100)
-            local myBG = self:GetBodygroup(0)
-            if myBG == 0 then
-                self:SetBodygroup(0,2)
-            elseif myBG == 1 then
-                self:SetBodygroup(0,3)
-            end
-            if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
-        end
     end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:HandleGibOnDeath(dmginfo, hitgroup)
+    if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
+    local myMDL = self:GetModel()
+    if dmginfo:GetDamageForce():Length() < 800 or myMDL == "models/vj_recb/b1/hunter.mdl" or myMDL == "models/vj_recb/b3/hunter.mdl" then return end
+    if hitgroup == HITGROUP_HEAD then
+        self.HasDeathSounds = false
+        ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, self:GetAngles())
+        VJ.EmitSound(self, "vj_recb/zombie/zom_headburst.wav", 75, 100)
+        local myBG = self:GetBodygroup(0)
+        if myBG == 0 then
+            self:SetBodygroup(0,2)
+        elseif myBG == 1 then
+            self:SetBodygroup(0,3)
+        end
+        self:RemoveAllDecals()
+    end
+    return true, {AllowAnim = true, AllowCorpse = true, AllowSound = false}
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnCreateDeathCorpse(dmginfo, hitgroup, corpse)

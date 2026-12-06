@@ -27,6 +27,7 @@ ENT.LeapAttackExtraTimers = {0.7, 0.9, 1.1, 1.3}
 ENT.LeapAttackStopOnHit = true
 ENT.LeapAttackMaxDistance = 300
 ENT.LeapAttackMinDistance = 200
+ENT.GibOnDeathFilter = false
 ENT.HasDeathAnimation = true
 ENT.DeathAnimationDecreaseLengthAmount = -1
 ENT.DeathCorpseEntityClass = "prop_vj_animatable"
@@ -124,25 +125,29 @@ function ENT:OnLeapAttack(status, enemy)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnDeath(dmginfo, hitgroup, status)
-    if status == "DeathAnim" then
+    if status == "Init" then
+        VJ_RECB_DeathCode(self)
+        VJ_RECB_StaticCorpseCheck(self)
+    elseif status == "DeathAnim" then
         if hitgroup == HITGROUP_HEAD then
             self.AnimTbl_Death = ACT_DIE_HEADSHOT
         else
             self.AnimTbl_Death = ACT_DIESIMPLE
         end
-    elseif status == "Init" then
-        VJ_RECB_DeathCode(self)
-        VJ_RECB_StaticCorpseCheck(self)
-        if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
-        if dmginfo:GetDamageForce():Length() < 800 then return end
-        if hitgroup == HITGROUP_HEAD then
-            self.HasDeathSounds = false
-            ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, self:GetAngles())
-            VJ.EmitSound(self, "vj_recb/zombie/zom_headburst.wav", 75, 100)
-            self:SetBodygroup(0,1)
-        end
-        if self.DeathAnimationCodeRan or !self.Dead then self:RemoveAllDecals() end
     end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:HandleGibOnDeath(dmginfo, hitgroup)
+    if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
+    if dmginfo:GetDamageForce():Length() < 800 then return end
+    if hitgroup == HITGROUP_HEAD then
+        self.HasDeathSounds = false
+        ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, self:GetAngles())
+        VJ.EmitSound(self, "vj_recb/zombie/zom_headburst.wav", 75, 100)
+        self:SetBodygroup(0,1)
+        self:RemoveAllDecals()
+    end
+    return true, {AllowAnim = true, AllowCorpse = true, AllowSound = false}
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnCreateDeathCorpse(dmginfo, hitgroup, corpse)

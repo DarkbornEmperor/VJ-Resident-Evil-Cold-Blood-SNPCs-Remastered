@@ -26,6 +26,7 @@ ENT.LeapAttackDamage = 15
 ENT.TimeUntilLeapAttackDamage = 0.4
 ENT.LeapAttackExtraTimers = {0.6, 0.8, 1}
 ENT.LeapAttackStopOnHit = true
+ENT.GibOnDeathFilter = false
 ENT.HasDeathAnimation = true
 ENT.AnimTbl_Death = ACT_DIESIMPLE
 ENT.DeathAnimationDecreaseLengthAmount = -1
@@ -177,38 +178,18 @@ function ENT:OnLeapAttack(status, enemy)
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+local deathHead = {ACT_DIE_HEADSHOT, ACT_DIE_GUTSHOT}
+local deathDef = {ACT_DIESIMPLE, ACT_DIEBACKWARD, ACT_DIEFORWARD, ACT_DIEVIOLENT, ACT_DIE_CHESTSHOT, ACT_DIE_GUTSHOT, ACT_DIE_BACKSHOT}
+--
 function ENT:OnDeath(dmginfo, hitgroup, status)
     if status == "Init" then
         VJ_RECB_DeathCode(self)
         VJ_RECB_StaticCorpseCheck(self)
-        if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
-        if dmginfo:GetDamageForce():Length() < 800 then return end
-        local myMDL = self:GetModel()
-        if hitgroup == HITGROUP_HEAD && myMDL != "models/vj_recb/b1/cerberus.mdl" then
-            self.HasDeathSounds = false
-            ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, self:GetAngles())
-            VJ.EmitSound(self, "vj_recb/zombie/zom_headburst.wav", 75, 100)
-            if myMDL == "models/vj_recb/b3/dog.mdl" then
-                self:SetBodygroup(1,1)
-            else
-                self:SetBodygroup(0,1)
-            end
-            if self.DeathAnimationCodeRan then self:RemoveAllDecals() end
-        end
-        if myMDL == "models/vj_recb/b3/dog.mdl" then
-            if hitgroup == HITGROUP_LEFTARM then
-                self:SetBodygroup(2,1)
-                self:Dismember(hitgroup)
-            elseif hitgroup == HITGROUP_RIGHTARM then
-                self:SetBodygroup(4,1)
-                self:Dismember(hitgroup)
-            elseif hitgroup == HITGROUP_LEFTLEG then
-                self:SetBodygroup(3,1)
-                self:Dismember(hitgroup)
-            elseif hitgroup == HITGROUP_RIGHTLEG then
-                self:SetBodygroup(5,1)
-                self:Dismember(hitgroup)
-            end
+    elseif status == "DeathAnim" && self:GetModel() == "models/vj_recb/b2/cerberus.mdl" then
+        if hitgroup == HITGROUP_HEAD then
+            self.AnimTbl_Death = deathHead
+        else
+            self.AnimTbl_Death = deathDef
         end
     end
 end
@@ -219,20 +200,53 @@ function ENT:Dismember(hitgroup)
     if hitgroup == HITGROUP_LEFTARM then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("larm")).Pos, myAng)
         VJ.EmitSound(self, "vj_recb/zombie/zom_armlost.wav", 75, 100)
-        if self.DeathAnimationCodeRan then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_RIGHTARM then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("rarm")).Pos, myAng)
         VJ.EmitSound(self, "vj_recb/zombie/zom_armlost.wav", 75, 100)
-        if self.DeathAnimationCodeRan then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_LEFTLEG then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("lleg")).Pos, myAng)
         VJ.EmitSound(self, "vj_recb/zombie/zom_leglost.wav", 75, 100)
-        if self.DeathAnimationCodeRan then self:RemoveAllDecals() end
     elseif hitgroup == HITGROUP_RIGHTLEG then
         ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("rleg")).Pos, myAng)
         VJ.EmitSound(self, "vj_recb/zombie/zom_leglost.wav", 75, 100)
-        if self.DeathAnimationCodeRan then self:RemoveAllDecals() end
     end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:HandleGibOnDeath(dmginfo, hitgroup)
+    if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
+    if dmginfo:GetDamageForce():Length() < 800 then return end
+    local myMDL = self:GetModel()
+    if hitgroup == HITGROUP_HEAD && myMDL != "models/vj_recb/b1/cerberus.mdl" then
+        self.HasDeathSounds = false
+        ParticleEffect("vj_recb_blood_red_large", self:GetAttachment(self:LookupAttachment("head")).Pos, self:GetAngles())
+        VJ.EmitSound(self, "vj_recb/zombie/zom_headburst.wav", 75, 100)
+        if myMDL == "models/vj_recb/b3/dog.mdl" then
+            self:SetBodygroup(1,1)
+        else
+            self:SetBodygroup(0,1)
+        end
+        self:RemoveAllDecals()
+    end
+    if myMDL == "models/vj_recb/b3/dog.mdl" then
+        if hitgroup == HITGROUP_LEFTARM then
+            self:RemoveAllDecals()
+            self:SetBodygroup(2,1)
+            self:Dismember(hitgroup)
+        elseif hitgroup == HITGROUP_RIGHTARM then
+            self:RemoveAllDecals()
+            self:SetBodygroup(4,1)
+            self:Dismember(hitgroup)
+        elseif hitgroup == HITGROUP_LEFTLEG then
+            self:RemoveAllDecals()
+            self:SetBodygroup(3,1)
+            self:Dismember(hitgroup)
+        elseif hitgroup == HITGROUP_RIGHTLEG then
+            self:RemoveAllDecals()
+            self:SetBodygroup(5,1)
+            self:Dismember(hitgroup)
+        end
+    end
+    return true, {AllowAnim = true, AllowCorpse = true, AllowSound = false}
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnCreateDeathCorpse(dmginfo, hitgroup, corpse)
