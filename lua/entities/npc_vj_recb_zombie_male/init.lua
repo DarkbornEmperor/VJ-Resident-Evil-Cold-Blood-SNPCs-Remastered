@@ -167,11 +167,11 @@ function ENT:Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Zombie_Init()
-    //self:SetBodygroup(0,1)
+    self:SetBodygroup(0,1)
     local zombieSkin = math_random(1,2)
     if zombieSkin == 1 then
         self:SetSkin(math_random(0,3))
-    elseif zombieSkin == 2 && math_random(1,3) == 1 then
+    elseif zombieSkin == 2 then
         self:SetSkin(math_random(4,5))
         self:SetBodygroup(7, math_random(0,1))
     end
