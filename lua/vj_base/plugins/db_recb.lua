@@ -16,7 +16,7 @@ VJ.AddNPC("Cerberus (B1)", "npc_vj_recbb1_cerberus", spawnCategory, {SubCategory
 VJ.AddNPC("Hunter (B1)", "npc_vj_recbb1_hunter", spawnCategory, {SubCategory = subCategory})
 VJ.AddNPC("Spider (Black Tiger) (B1)", "npc_vj_recbb1_spider_blacktiger", spawnCategory, {SubCategory = subCategory})
 VJ.AddNPC("Zombie (Female) (B1)", "npc_vj_recbb1_zombie_female", spawnCategory, {SubCategory = subCategory})
-VJ.AddNPC("Zombie (CSS Soldier)", "npc_vj_recbb1_zombie_hunk", spawnCategory, {SubCategory = subCategory})
+VJ.AddNPC("Zombie (CSS Operative)", "npc_vj_recbb1_zombie_hunk", spawnCategory, {SubCategory = subCategory})
 VJ.AddNPC("Zombie (Male) (B1)", "npc_vj_recbb1_zombie_male", spawnCategory, {SubCategory = subCategory})
 VJ.AddNPC("Zombie (Torso) (B1)", "npc_vj_recbb1_zombie_torso", spawnCategory, {SubCategory = subCategory})
 
