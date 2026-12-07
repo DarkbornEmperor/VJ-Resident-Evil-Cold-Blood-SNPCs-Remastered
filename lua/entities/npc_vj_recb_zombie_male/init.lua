@@ -163,6 +163,7 @@ function ENT:Init()
 
     ACT_HOP = util.GetActivityIDByName("ACT_HOP")
 
+    self:SetSurroundingBounds(Vector(80, 80, 150), Vector(-80, -80, 0))
     self:ZombieVoices()
     self:Zombie_Init()
 end

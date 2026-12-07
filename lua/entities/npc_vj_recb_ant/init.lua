@@ -74,6 +74,7 @@ end
 function ENT:Init()
     self:SetBodygroup(0, math_random(0,1))
     self:SetCollisionBounds(Vector(30, 30, 45), Vector(-30, -30, 0))
+    self:SetSurroundingBounds(Vector(80, 80, 150), Vector(-80, -80, 0))
     self:Ant_Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------

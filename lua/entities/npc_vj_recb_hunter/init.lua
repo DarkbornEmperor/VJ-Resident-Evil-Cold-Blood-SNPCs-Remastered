@@ -107,6 +107,7 @@ end
 function ENT:Init()
     self:SetBodygroup(0, math_random(0,1))
     self:SetCollisionBounds(Vector(16, 16, 70), Vector(-16, -16, 0))
+    self:SetSurroundingBounds(Vector(80, 80, 150), Vector(-80, -80, 0))
     self:Hunter_Init()
 end
 -----------------------------------------------------------------------------------------------------------------------------------------------

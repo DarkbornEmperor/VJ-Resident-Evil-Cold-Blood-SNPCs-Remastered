@@ -29,8 +29,10 @@ function ENT:PreInit()
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+local baseInit = ENT.Init
+--
 function ENT:Init()
-    self:SetSkin(math_random(0,1))
+    baseInit(self)
     self:SetCollisionBounds(Vector(60, 60, 70), Vector(-60, -60, 0))
-    self:Spider_Init()
+    self:SetSurroundingBounds(Vector(100, 100, 150), Vector(-100, -100, 0))
 end

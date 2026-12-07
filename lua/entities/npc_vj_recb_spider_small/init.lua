@@ -11,7 +11,9 @@ ENT.StartHealth = 130
 ENT.MeleeAttackDistance = 50
 ENT.MeleeAttackDamageDistance = 70
 ---------------------------------------------------------------------------------------------------------------------------------------------
+local baseInit = ENT.Init
+--
 function ENT:Init()
-    self:SetCollisionBounds(Vector(30, 30, 35), Vector(-30, -30, 0))
-    self:Spider_Init()
+    baseInit(self)
+    self:SetCollisionBounds(Vector(60, 60, 70), Vector(-60, -60, 0))
 end

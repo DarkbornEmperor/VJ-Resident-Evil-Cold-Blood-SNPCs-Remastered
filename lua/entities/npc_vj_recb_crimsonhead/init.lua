@@ -90,6 +90,7 @@ function ENT:Init()
             end
         end)
     end
+    self:SetSurroundingBounds(Vector(80, 80, 150), Vector(-80, -80, 0))
     self:ZombieVoices()
     self:CrimsonHead_Init()
 end

@@ -68,9 +68,10 @@ function ENT:OnInput(key, activator, caller, data)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
+    self:SetCollisionBounds(Vector(13, 13, 25), Vector(-13, -13, 0))
+    self:SetSurroundingBounds(Vector(80, 80, 150), Vector(-80, -80, 0))
     self:ZombieVoices()
     self:Zombie_Init()
-    self:SetCollisionBounds(Vector(13, 13, 25), Vector(-13, -13, 0))
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Zombie_Init()

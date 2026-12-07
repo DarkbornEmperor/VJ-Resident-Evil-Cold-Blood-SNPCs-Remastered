@@ -111,6 +111,7 @@ function ENT:Init()
     local curTime = CurTime()
     self.Cerberus_NextSleepT = curTime + math.Rand(0, 15)
     self:SetCollisionBounds(Vector(15, 15, 40), Vector(-15, -15, 0))
+    self:SetSurroundingBounds(Vector(80, 80, 150), Vector(-80, -80, 0))
     self:Cerberus_Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
