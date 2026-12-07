@@ -5,6 +5,8 @@ include("shared.lua")
     No parts of this code or any of its contents may be reproduced, copied, modified or adapted,
     without the prior written consent of the author, unless otherwise indicated for stand-alone materials.
 -----------------------------------------------*/
+local bit_bor = bit.bor
+
 ENT.Model = "models/vj_recb/b2/giantspider.mdl"
 ENT.StartHealth = 230
 ENT.VJ_NPC_Class = {"CLASS_ZOMBIE", "CLASS_NEMESIS"}
@@ -16,7 +18,7 @@ ENT.CanFlinch = true
 ENT.AnimTbl_Flinch = ACT_SMALL_FLINCH
 ENT.HasMeleeAttack = true
 ENT.AnimTbl_MeleeAttack = ACT_MELEE_ATTACK2
-ENT.MeleeAttackDamageType = DMG_POISON
+ENT.MeleeAttackDamageType = bit_bor(DMG_SLASH, DMG_POISON)
 ENT.TimeUntilMeleeAttackDamage = false
 ENT.MeleeAttackDamage = 40
 ENT.MeleeAttackDistance = 60
@@ -82,7 +84,7 @@ function ENT:MeleeAttackTraceDirection()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:RangeAttackProjVel(projectile)
-    return VJ.CalculateTrajectory(self, self.EnemyData.Target, "Curve", projectile:GetPos(), 1, 1500)
+    return VJ.CalculateTrajectory(self, self.EnemyData.Target, "Curve", projectile:GetPos(), 1, 10)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:RangeAttackProjPos(projectile)

@@ -4,5 +4,7 @@
     "$translucent" "1"
     "$basetexture" "vj_recb/decals/spit"
     "$decal" "1"
-    "$decalscale"     0.70
+    "$decalscale" "0.70"
+
+    "$modelmaterial" "vj_recb/decals/spit_model"
 }
