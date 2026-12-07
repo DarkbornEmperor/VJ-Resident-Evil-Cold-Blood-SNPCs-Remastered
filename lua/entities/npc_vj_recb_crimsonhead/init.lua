@@ -95,13 +95,16 @@ function ENT:Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:CrimsonHead_Init()
-    if self:GetModel() == "models/vj_recb/b2/zombie_crimsonhead.mdl" then self:SetBodygroup(0,1) end
-    local zombieSkin = math_random(1,2)
-    if zombieSkin == 1 then
+    local myMDL = self:GetModel()
+    if myMDL == "models/vj_recb/b2/zombie_crimsonhead.mdl" then
+        self:SetBodygroup(0,1)
+        self:SetSkin(math_random(0,5))
+        local mySkin = self:GetSkin()
+        if mySkin == 4 or mySkin == 5 then
+            self:SetBodygroup(7, math_random(0,1))
+        end
+    elseif myMDL == "models/vj_recb/b3/zombie_crimsonhead_researcher.mdl" then
         self:SetSkin(math_random(0,3))
-    elseif zombieSkin == 2 then
-        self:SetSkin(math_random(4,5))
-        self:SetBodygroup(7, math_random(0,1))
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
