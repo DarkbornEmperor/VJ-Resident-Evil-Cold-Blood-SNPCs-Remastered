@@ -667,7 +667,7 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:HandleGibOnDeath(dmginfo, hitgroup)
-    if GetConVar("VJ_RECB_Gib"):GetInt() == 0 then return end
+    if GetConVar("VJ_RECB_Gib"):GetInt() == 0 or self:GetModel() == "models/vj_recb/b1/zombie_hunk.mdl"  then return end
     if dmginfo:GetDamageForce():Length() < 800 then return end
     if hitgroup == HITGROUP_STOMACH && self.Zombie_CanTorsoGib && !self.Zombie_TorsoGibbed && !self.Zombie_HasBeenKnocked && !self.Zombie_Crippled then
         self.Zombie_TorsoGibbed = true
@@ -734,39 +734,38 @@ function ENT:HandleGibOnDeath(dmginfo, hitgroup)
             self:SetBodygroup(self.Zombie_HeadBG, self.Zombie_HeadBGGib)
             self:RemoveAllDecals()
 
-            local myMDL = self:GetModel()
         elseif hitgroup == HITGROUP_CHEST then
             if !self.Zombie_IsBeta && !self.Zombie_Chest_Damaged && self.Zombie_ChestBG != false then
                 self:Dismember(hitgroup)
-            elseif self.Zombie_IsBeta && myMDL != "models/vj_recb/b1/zombie_hunk.mdl" then
+            elseif self.Zombie_IsBeta then
                 self:SetBodygroup(0,4)
                 self:Dismember(hitgroup)
             end
         elseif hitgroup == HITGROUP_LEFTARM then
             if !self.Zombie_IsBeta && !self.Zombie_LArm_Damaged && self.Zombie_LArmBG != false then
                 self:Dismember(hitgroup)
-            elseif self.Zombie_IsBeta && myMDL != "models/vj_recb/b1/zombie_hunk.mdl" then
+            elseif self.Zombie_IsBeta then
                 self:SetBodygroup(0,6)
                 self:Dismember(hitgroup)
             end
         elseif hitgroup == HITGROUP_RIGHTARM then
             if !self.Zombie_IsBeta && !self.Zombie_RArm_Damaged && self.Zombie_RArmBG != false then
                 self:Dismember(hitgroup)
-            elseif self.Zombie_IsBeta && myMDL != "models/vj_recb/b1/zombie_hunk.mdl" then
+            elseif self.Zombie_IsBeta then
                 self:SetBodygroup(0,7)
                 self:Dismember(hitgroup)
             end
         elseif hitgroup == HITGROUP_LEFTLEG then
             if !self.Zombie_IsBeta && !self.Zombie_Crippled && self.Zombie_LLegBG != false then
                 self:Dismember(hitgroup)
-            elseif self.Zombie_IsBeta && myMDL != "models/vj_recb/b1/zombie_hunk.mdl" then
+            elseif self.Zombie_IsBeta then
                 self:SetBodygroup(0,3)
                 self:Dismember(hitgroup)
             end
         elseif hitgroup == HITGROUP_RIGHTLEG then
             if !self.Zombie_IsBeta && !self.Zombie_Crippled && self.Zombie_RLegBG != false then
                 self:Dismember(hitgroup)
-            elseif self.Zombie_IsBeta && myMDL != "models/vj_recb/b1/zombie_hunk.mdl" then
+            elseif self.Zombie_IsBeta then
                 self:SetBodygroup(0,2)
                 self:Dismember(hitgroup)
             end
