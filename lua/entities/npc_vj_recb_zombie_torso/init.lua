@@ -7,7 +7,7 @@ include("shared.lua")
 -----------------------------------------------*/
 ENT.Model = "models/vj_recb/b2/zombie_torso.mdl"
 ENT.StartHealth = 250
-ENT.VJ_NPC_Class = {"CLASS_ZOMBIE", "FACTION_REPS1", "RE1HD_ZOMBIE", "FACTION_RE3ZOMBIE", "RESISTANCE_ENEMY", "FACTION_MRX", "FACTION_REDCUC", "FACTION_REDCUCEM", "C_MONSTER_LAB"}
+ENT.VJ_NPC_Class = {"CLASS_ZOMBIE", "CLASS_NEMESIS"}
 ENT.BloodColor = VJ.BLOOD_COLOR_RED
 ENT.BloodParticle = "vj_recb_blood_red"
 ENT.BloodDecal = "VJ_RECB_Blood_Red"
@@ -19,19 +19,13 @@ ENT.TimeUntilMeleeAttackDamage = false
 ENT.MeleeAttackDamage = 25
 ENT.MeleeAttackDistance = 25
 ENT.MeleeAttackDamageDistance = 40
-ENT.MeleeAttackPlayerSpeed = true
-ENT.HasMeleeAttackPlayerSpeedSounds = false
-ENT.MeleeAttackPlayerSpeedWalk = 0.01
-ENT.MeleeAttackPlayerSpeedRun = 0.01
-ENT.MeleeAttackPlayerSpeedTime = 1.7
-ENT.HasMeleeAttackKnockBack = true
 ENT.HasDeathAnimation = true
 ENT.AnimTbl_Death = ACT_DIESIMPLE
 ENT.DeathAnimationDecreaseLengthAmount = -1
 ENT.DeathCorpseEntityClass = "prop_vj_animatable"
 ENT.HasExtraMeleeAttackSounds = true
 ENT.DisableFootStepSoundTimer = true
-ENT.MainSoundPitch = 100
+ENT.MainSoundPitch = VJ.SET(95,105)
 ENT.ControllerParams = {
     CameraMode = 1,
     ThirdP_Offset = Vector(35, 25, -15),
@@ -54,7 +48,9 @@ ENT.SoundTbl_Impact = {
 }
 -- Custom
 ENT.Zombie_IsTorso = false
-ENT.NextBloodT = 0
+ENT.Zombie_NextBloodT = 0
+ENT.Zombie_CurEnt = NULL
+ENT.Zombie_CurEntMoveType = MOVETYPE_WALK
 
 local CurTime = CurTime
 local math_random = math.random
@@ -77,12 +73,7 @@ end
 function ENT:Zombie_Init()
     if self.Zombie_IsTorso then return end
     self:SetBodygroup(0, math_random(0,1))
-    local zombieSkin = math_random(1,2)
-    if zombieSkin == 1 then
-        self:SetSkin(math_random(0,3))
-    elseif zombieSkin == 2 && math_random(1,3) == 1 then
-        self:SetSkin(math_random(4,5))
-    end
+    self:SetSkin(math_random(0,5))
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:ZombieVoices()
@@ -269,20 +260,95 @@ local vecZ50 = Vector(0, 0, -50)
 --
 function ENT:OnThinkActive()
     local curTime = CurTime()
-    if self:IsMoving() && curTime > self.NextBloodT then
-        local selfPos = self:GetPos() + self:OBBCenter()
-        local tr = util.TraceLine({start = selfPos, endpos = selfPos + vecZ50, filter = self})
+    if self:IsMoving() && curTime > self.Zombie_NextBloodT then
+        local myCenterPos = self:GetPos() + self:OBBCenter()
+        local tr = util.TraceLine({start = myCenterPos, endpos = myCenterPos + vecZ50, filter = self})
         local hitPos = tr.HitPos
         local hitNorm = tr.HitNormal
         util.Decal("VJ_RECB_Blood_Red", hitPos + hitNorm, hitPos - hitNorm, self)
-        self.NextBloodT = curTime + 1
+        self.Zombie_NextBloodT = curTime + 1
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
-function ENT:CustomOnMeleeAttack_Miss()
-    self.AttackAnimTime = 0
-    self:StopAttacks(false)
-    self:PlayAnim("lunge", true, false)
+function ENT:OnMeleeAttackExecute(status, ent, isProp)
+   if status == "PreDamage" then
+        local curAct = self:GetSequenceActivity(self:GetIdealSequence())
+        if self:IsOnFire() then ent:Ignite(math_rand(3,5)) end
+        if !isProp && curAct == ACT_MELEE_ATTACK1 then
+            local att = self:GetAttachment(self:LookupAttachment("mouth")).Pos
+            local myAng = self:GetAngles()
+            local bloodParticle = VJ.PICK(ent.BloodParticle)
+            if ent.IsVJBaseSNPC && bloodParticle then ParticleEffect(bloodParticle, att, myAng)
+            elseif ent.VJ_ID_Living && !ent.IsVJBaseSNPC then ParticleEffect("blood_impact_red_01", att, myAng) end
+        end
+        if curAct == ACT_MELEE_ATTACK1 then
+            if !ent.Zombie_Grappled then
+                ent.Zombie_Grappled = true
+                if self.Zombie_CurEnt != ent then -- If the grabbed enemy is a new enemy then reset the enemy values
+                    self:ResetGrapple()
+                    self.Zombie_CurEntMoveType = ent:GetMoveType()
+                end
+                self.Zombie_CurEnt = ent
+                if ent:IsPlayer() or (ent.IsVJBaseSNPC && ent.MovementType == VJ_MOVETYPE_GROUND && !ent.VJ_ID_Boss && !ent.IsVJBaseSNPC_Tank) or (ent:IsNPC() or ent:IsNextBot() && !ent.IsVJBaseSNPC && ent:GetMoveType(MOVETYPE_STEP)) then
+                    self:Grapple()
+                end
+            end
+        end
+    elseif status == "Miss" then
+        self.AttackAnimTime = 0
+        self:StopAttacks(false)
+        self:PlayAnim(ACT_MELEE_ATTACK_SWING, true, false)
+    end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:MeleeAttackTraceDirection()
+    return self:GetForward()
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:Grapple()
+    local curEnt = self.Zombie_CurEnt
+    local ang = self:GetAngles()
+    if curEnt.IsVJBaseSNPC then
+        curEnt:StopMoving()
+        curEnt:SetMoveType(MOVETYPE_NONE)
+        curEnt:SetState(VJ_STATE_ONLY_ANIMATION)
+        curEnt:ForceSetEnemy(self, true, true)
+        curEnt:SetTurnTarget(self, 1)
+    end
+    if curEnt:IsPlayer() then
+        local angleDir = self:EyePos() - curEnt:GetShootPos()
+        curEnt:SetMoveType(MOVETYPE_NONE)
+        curEnt:SetEyeAngles(angleDir:Angle())
+    end
+    if (curEnt:IsNPC() or curEnt:IsNextBot()) && !curEnt.IsVJBaseSNPC then
+        if !curEnt:IsNextBot() then curEnt:StopMoving() end
+        curEnt:SetMoveType(MOVETYPE_NONE)
+        curEnt:SetAngles(Angle(ang.x, (self:GetPos() - curEnt:GetPos()):Angle().y, ang.z))
+    end
+    timer.Create("VJ_RECB_Grapple" .. curEnt:EntIndex(), 0.1, 0, function()
+        local curTime = CurTime()
+        curEnt = self.Zombie_CurEnt
+        if IsValid(curEnt) && self.AttackAnimTime < curTime then
+            self:ResetGrapple()
+            timer.Remove("VJ_RECB_Grapple" .. curEnt:EntIndex())
+        end
+    end)
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:ResetGrapple()
+    local curEnt = self.Zombie_CurEnt
+    if !IsValid(curEnt) then return end
+    curEnt.Zombie_Grappled = false
+    //PrintMessage(HUD_PRINTCENTER, "LET ME GO!")
+    if curEnt.IsVJBaseSNPC then
+        curEnt:SetState()
+    end
+    curEnt:SetMoveType(self.Zombie_CurEntMoveType) -- Reset the enemy's move type
+    curEnt = NULL
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:MeleeAttackKnockbackVelocity(ent)
+    return self:GetForward() * -150 + self:GetUp() * 10
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnDeath(dmginfo, hitgroup, status)
