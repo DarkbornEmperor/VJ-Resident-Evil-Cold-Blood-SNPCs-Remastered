@@ -650,7 +650,7 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
         VJ_RECB_DeathCode(self)
         VJ_RECB_StaticCorpseCheck(self)
     elseif status == "DeathAnim" then
-        if hitgroup == HITGROUP_HEAD then
+        if hitgroup == HITGROUP_HEAD && !self.Zombie_Crippled && !self.Zombie_HasBeenKnocked && !self.Zombie_TorsoGibbed then
             self.AnimTbl_Death = deathHead
         elseif self.Zombie_IsBeta then
             self.AnimTbl_Death = deathBeta

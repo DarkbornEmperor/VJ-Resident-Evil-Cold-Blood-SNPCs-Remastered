@@ -18,6 +18,7 @@ ENT.LeapAttackStopOnHit = true
 ENT.LeapAttackMaxDistance = 200
 ENT.LeapAttackMinDistance = 1
 ENT.AnimTbl_Death = "die_start"
+ENT.DeathAnimationDecreaseLengthAmount = 0
 ENT.SoundTbl_LeapAttackDamage =
     "vj_recb/cerberus/b3/dog_eat.wav"
 ---------------------------------------------------------------------------------------------------------------------------------------------
