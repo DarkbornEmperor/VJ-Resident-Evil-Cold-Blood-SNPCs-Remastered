@@ -505,6 +505,7 @@ function ENT:OnDamaged(dmginfo, hitgroup, status)
 
             timer.Simple(math_rand(GetConVar("VJ_RECB_Zombie_GetUpTime1"):GetInt(), GetConVar("VJ_RECB_Zombie_GetUpTime2"):GetInt()), function()
                 if IsValid(self) && !self.Dead then
+                    curTime = CurTime()
                     if !self.Zombie_Crippled then
                         self:PlayAnim(ACT_HOP, true, false)
                         animTime = VJ.AnimDuration(self, ACT_HOP)
@@ -518,7 +519,7 @@ function ENT:OnDamaged(dmginfo, hitgroup, status)
                     self.HasIdleSounds = true
                     self.EnemyDetection = true
                     self:RemoveFlags(FL_NOTARGET)
-                    self.Zombie_NextKnockTimeT = curTime + math_rand(5,10)
+                    self.Zombie_NextKnockTimeT = curTime + math_rand(3,6)
                     timer.Simple(animTime, function() if IsValid(self) then self:SetState() end end)
                 end
             end)
