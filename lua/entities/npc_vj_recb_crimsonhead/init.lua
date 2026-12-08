@@ -48,11 +48,11 @@ ENT.SoundTbl_Impact = {
     "vj_recb/shared/hit_flesh4.wav"
 }
 -- Custom
-ENT.CrimsonHead_HeadHealth = 20
-ENT.CrimsonHead_ChestHealth = 30
-ENT.CrimsonHead_RArmHealth = 15
-ENT.CrimsonHead_LArmHealth = 15
-ENT.CrimsonHead_LegHealth = 15
+ENT.CrimsonHead_HeadHealth = 45
+ENT.CrimsonHead_ChestHealth = 60
+ENT.CrimsonHead_RArmHealth = 30
+ENT.CrimsonHead_LArmHealth = 30
+ENT.CrimsonHead_LegHealth = 45
 ENT.CrimsonHead_Head_Damaged = false
 ENT.CrimsonHead_Chest_Damaged = false
 ENT.CrimsonHead_RArm_Damaged = false
