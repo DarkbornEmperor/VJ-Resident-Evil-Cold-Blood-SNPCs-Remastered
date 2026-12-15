@@ -493,7 +493,9 @@ function ENT:OnDamaged(dmginfo, hitgroup, status)
     local curTime = CurTime()
     local animTime = VJ.AnimDuration(self, self:GetSequenceName(self:GetSequence()))
     if status == "PostDamage" then
-        if self.Zombie_CanBeKnocked && !self.Zombie_HasBeenKnocked && math_random(1,14) == 1 && curTime > self.Zombie_NextKnockTimeT && !self.Zombie_Crippled && self:Health() > 0 then
+        local myHP = self:Health()
+        local myState = self:GetState()
+        if self.Zombie_CanBeKnocked && !self.Zombie_HasBeenKnocked && math_random(1,14) == 1 && curTime > self.Zombie_NextKnockTimeT && !self.Zombie_Crippled && myHP > 0 && myState != VJ_STATE_ONLY_ANIMATION_NOATTACK then
             self:PlayAnim(ACT_ARM, true, false)
             self.HasPoseParameterLooking = false
             self.Zombie_HasBeenKnocked = true
@@ -525,21 +527,21 @@ function ENT:OnDamaged(dmginfo, hitgroup, status)
             end)
         end
         if GetConVar("VJ_RECB_Dismember"):GetInt() == 0 then return end
-        if !self.Zombie_Crippled then
+        if !self.Zombie_Crippled && myHP > 0 then
             local legs = {6,7}
             if VJ.HasValue(legs, hitgroup) && self.Zombie_LLegBG != false && self.Zombie_RLegBG != false then
                 self.Zombie_LegHealth = self.Zombie_LegHealth - dmginfo:GetDamage()
-                if self.Zombie_LegHealth <= 0 && self:Health() > 0 then
+                if self.Zombie_LegHealth <= 0 then
                     self.Zombie_Crippled = true
                     if hitgroup == HITGROUP_LEFTLEG or hitgroup == HITGROUP_RIGHTLEG then
                         self:Dismember(hitgroup)
                     end
-                    self:PlayAnim(ACT_FLINCH_PHYSICS, true, false)
+                    if !self.Zombie_HasBeenKnocked then self:PlayAnim(ACT_FLINCH_PHYSICS, true, false) end
+                    if myState == VJ_STATE_ONLY_ANIMATION_NOATTACK && !self.Zombie_HasBeenKnocked then self:SetState() end
                     self:Cripple()
                 end
             end
         end
-        local myHP = self:Health()
         local myMDL = self:GetModel()
         local head = {1} -- Head
         local chest = {2} -- Chest
