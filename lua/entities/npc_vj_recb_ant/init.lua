@@ -12,6 +12,7 @@ ENT.BloodColor = VJ.BLOOD_COLOR_YELLOW
 ENT.BloodParticle = "vj_recb_blood_yellow"
 ENT.BloodDecal = "VJ_RECB_Blood_Yellow"
 ENT.HullType = HULL_MEDIUM
+ENT.CanTurnWhileMoving = false
 ENT.CanFlinch = true
 ENT.AnimTbl_Flinch = ACT_SMALL_FLINCH
 ENT.HasMeleeAttack = true

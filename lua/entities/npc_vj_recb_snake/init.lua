@@ -12,6 +12,7 @@ ENT.BloodColor = VJ.BLOOD_COLOR_RED
 ENT.BloodParticle = "vj_recb_blood_red"
 ENT.BloodDecal = "VJ_RECB_Blood_Red"
 ENT.HullType = HULL_TINY
+ENT.CanTurnWhileMoving = false
 ENT.HasMeleeAttack = true
 ENT.MeleeAttackDamageType = DMG_POISON
 ENT.TimeUntilMeleeAttackDamage = false

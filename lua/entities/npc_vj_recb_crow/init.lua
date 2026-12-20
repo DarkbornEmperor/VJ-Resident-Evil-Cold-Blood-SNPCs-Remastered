@@ -18,6 +18,7 @@ ENT.Aerial_FlyingSpeed_Alerted = 200
 ENT.Aerial_AnimTbl_Calm = ACT_WALK
 ENT.Aerial_AnimTbl_Alerted = ACT_WALK
 ENT.AA_GroundLimit = 200
+ENT.CanTurnWhileMoving = false
 ENT.CanFlinch = true
 ENT.AnimTbl_Flinch = ACT_SMALL_FLINCH
 ENT.HasMeleeAttack = true

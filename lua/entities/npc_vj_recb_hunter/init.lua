@@ -12,6 +12,7 @@ ENT.BloodColor = VJ.BLOOD_COLOR_RED
 ENT.BloodParticle = "vj_recb_blood_red"
 ENT.BloodDecal = "VJ_RECB_Blood_Red"
 ENT.HullType = HULL_HUMAN
+ENT.CanTurnWhileMoving = false
 ENT.CanFlinch = true
 ENT.AnimTbl_Flinch = ACT_SMALL_FLINCH
 ENT.FlinchHitGroupMap = {

@@ -14,6 +14,7 @@ ENT.BloodColor = VJ.BLOOD_COLOR_YELLOW
 ENT.BloodParticle = "vj_recb_blood_yellow"
 ENT.BloodDecal = "VJ_RECB_Blood_Yellow"
 ENT.HullType = HULL_TINY
+ENT.CanTurnWhileMoving = false
 ENT.HasMeleeAttack = false
 ENT.DisableFootStepSoundTimer = true
 ENT.MainSoundPitch = VJ.SET(95,105)
