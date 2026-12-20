@@ -18,15 +18,14 @@ ENT.BloodParticle = "vj_recb_blood_red"
 ENT.BloodDecal = "VJ_RECB_Blood_Red"
 ENT.TurningUseAllAxis = true
 ENT.HullType = HULL_LARGE
-ENT.CanTurnWhileMoving = false
 ENT.CanFlinch = true
 ENT.AnimTbl_Flinch = ACT_SMALL_FLINCH
 ENT.HasMeleeAttack = true
 ENT.MeleeAttackDamage = 35
 ENT.TimeUntilMeleeAttackDamage = false
 ENT.MeleeAttackDamageType = DMG_ALWAYSGIB
-ENT.MeleeAttackDistance = 65
-ENT.MeleeAttackDamageDistance = 100
+ENT.MeleeAttackDistance = 60
+ENT.MeleeAttackDamageDistance = 90
 ENT.HasDeathAnimation = true
 ENT.AnimTbl_Death = {ACT_DIESIMPLE, ACT_DIEVIOLENT}
 ENT.DeathAnimationDecreaseLengthAmount = -1
@@ -75,7 +74,7 @@ function ENT:Neptune_Init()
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:Init()
-    self:SetCollisionBounds(Vector(60, 60, 60), Vector(-60, -60, 0))
+    self:SetCollisionBounds(Vector(40, 40, 60), Vector(-40, -40, 0))
     self:SetSurroundingBounds(Vector(200, 200, 150), Vector(-200, -200, 0))
     self:Neptune_Init()
 end
