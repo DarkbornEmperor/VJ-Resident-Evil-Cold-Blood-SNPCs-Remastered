@@ -362,6 +362,17 @@ function ENT:ZombieVoices()
     end
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:Controller_Initialize(ply, controlEnt)
+    controlEnt.VJC_Player_DrawHUD = false
+    function controlEnt:OnThink()
+        local myNPC = self:GetNPC()
+        local myCamMode = self:GetCameraMode()
+        myNPC:SetArrivalSpeed(9999)
+        self.VJC_NPC_CanTurn = myCamMode == 2
+        self.VJC_BullseyeTracking = (myNPC:IsMoving() && myCamMode == 1) or myCamMode == 2
+    end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
 local crawlAnims = {ACT_WALK_HURT, ACT_RUN_HURT}
 --
 function ENT:TranslateActivity(act)

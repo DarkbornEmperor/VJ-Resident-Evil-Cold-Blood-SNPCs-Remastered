@@ -35,6 +35,17 @@ function ENT:Init()
     self:SetSurroundingBounds(Vector(80, 80, 150), Vector(-80, -80, 0))
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
+function ENT:Controller_Initialize(ply, controlEnt)
+    controlEnt.VJC_Player_DrawHUD = false
+    function controlEnt:OnThink()
+        local myNPC = self:GetNPC()
+        local myCamMode = self:GetCameraMode()
+        myNPC:SetArrivalSpeed(9999)
+        self.VJC_NPC_CanTurn = myCamMode == 2
+        self.VJC_BullseyeTracking = (myNPC:IsMoving() && myCamMode == 1) or myCamMode == 2
+    end
+end
+---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:CustomOnTouch(ent)
     if ent.VJ_ID_Living && !self.GodMode then
         self:TakeDamage(self:Health() + 1, ent, ent)
