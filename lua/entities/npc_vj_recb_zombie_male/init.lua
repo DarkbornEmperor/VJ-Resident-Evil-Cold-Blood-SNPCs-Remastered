@@ -45,7 +45,6 @@ ENT.SoundTbl_Impact = {
 }
 -- Custom
 ENT.Zombie_IsBeta = false
-ENT.Zombie_CanBeKnocked = true
 ENT.Zombie_Grappled = false
 ENT.Zombie_HasBeenKnocked = false
 ENT.Zombie_Crippled = false
@@ -502,16 +501,14 @@ function ENT:OnFlinch(dmginfo, hitgroup, status)
 end
 ---------------------------------------------------------------------------------------------------------------------------------------------
 function ENT:OnDamaged(dmginfo, hitgroup, status)
-    local curTime = CurTime()
-    local animTime = VJ.AnimDuration(self, self:GetSequenceName(self:GetSequence()))
     if status == "PostDamage" then
+        local curTime = CurTime()
         local myHP = self:Health()
         local myState = self:GetState()
-        if self.Zombie_CanBeKnocked && !self.Zombie_HasBeenKnocked && math_random(1,14) == 1 && curTime > self.Zombie_NextKnockTimeT && !self.Zombie_Crippled && myHP > 0 && myState != VJ_STATE_ONLY_ANIMATION_NOATTACK then
+        if !self.Zombie_HasBeenKnocked && math_random(1,14) == 1 && curTime > self.Zombie_NextKnockTimeT && !self.Zombie_Crippled && myHP > 0 && myState != VJ_STATE_ONLY_ANIMATION_NOATTACK then
             self:PlayAnim(ACT_ARM, true, false)
             self.HasPoseParameterLooking = false
             self.Zombie_HasBeenKnocked = true
-            self.Zombie_CanBeKnocked = false
             self.HasIdleSounds = false
             self.EnemyDetection = false
             self:AddFlags(FL_NOTARGET)
@@ -520,21 +517,14 @@ function ENT:OnDamaged(dmginfo, hitgroup, status)
             timer.Simple(math_rand(GetConVar("VJ_RECB_Zombie_GetUpTime1"):GetInt(), GetConVar("VJ_RECB_Zombie_GetUpTime2"):GetInt()), function()
                 if IsValid(self) && !self.Dead then
                     curTime = CurTime()
-                    if !self.Zombie_Crippled then
-                        self:PlayAnim(ACT_HOP, true, false)
-                        animTime = VJ.AnimDuration(self, ACT_HOP)
-                    elseif self.Zombie_Crippled then
-                        self:PlayAnim(ACT_SPECIAL_ATTACK1, true, false)
-                        animTime = VJ.AnimDuration(self, ACT_SPECIAL_ATTACK1)
-                    end
+                    self:PlayAnim((self.Zombie_Crippled && ACT_SPECIAL_ATTACK1) or ACT_HOP, true, false)
                     self.HasPoseParameterLooking = true
                     self.Zombie_HasBeenKnocked = false
-                    self.Zombie_CanBeKnocked = true
                     self.HasIdleSounds = true
                     self.EnemyDetection = true
                     self:RemoveFlags(FL_NOTARGET)
                     self.Zombie_NextKnockTimeT = curTime + math_rand(3,6)
-                    timer.Simple(animTime, function() if IsValid(self) then self:SetState() end end)
+                    timer.Simple(VJ.AnimDuration(self, (self.Zombie_Crippled && ACT_SPECIAL_ATTACK1) or ACT_HOP), function() if IsValid(self) then self:SetState() end end)
                 end
             end)
         end
@@ -644,12 +634,7 @@ end
 function ENT:Cripple()
     self:SetHullType(HULL_TINY)
     self:SetCollisionBounds(Vector(13, 13, 25), Vector(-13, -13, 0))
-    self.ControllerParams = {
-        CameraMode = 1,
-        ThirdP_Offset = Vector(30, 25, -15),
-        FirstP_Bone = "Bip01 Head",
-        FirstP_Offset = Vector(10, 0, -30)
-    }
+    self.ControllerParams.ThirdP_Offset = Vector(30, 25, -15)
     self.SoundTbl_FootStep =
         "vj_recb/zombie/crawl.wav"
 end
@@ -668,7 +653,7 @@ function ENT:OnDeath(dmginfo, hitgroup, status)
             self.AnimTbl_Death = deathHead
         elseif self.Zombie_IsBeta then
             self.AnimTbl_Death = deathBeta
-        elseif self.Zombie_Crippled then
+        elseif self.Zombie_Crippled && !self.Zombie_HasBeenKnocked then
             self.AnimTbl_Death = ACT_DIE_BACKSIDE
         elseif self.Zombie_HasBeenKnocked then
             self.AnimTbl_Death = ACT_DIE_FRONTSIDE
@@ -683,7 +668,7 @@ end
 function ENT:HandleGibOnDeath(dmginfo, hitgroup)
     if GetConVar("VJ_RECB_Gib"):GetInt() == 0 or self:GetModel() == "models/vj_recb/b1/zombie_hunk.mdl"  then return end
     if dmginfo:GetDamageForce():Length() < 800 then return end
-    if hitgroup == HITGROUP_STOMACH && self.Zombie_CanTorsoGib && !self.Zombie_TorsoGibbed && !self.Zombie_HasBeenKnocked && !self.Zombie_Crippled then
+    if hitgroup == HITGROUP_STOMACH && self.Zombie_CanTorsoGib && !self.Zombie_TorsoGibbed && !self.Zombie_Crippled then
         self.Zombie_TorsoGibbed = true
         self.HasDeathSounds = false
         self:SetBodygroup(0, (self.Zombie_IsBeta && 5) or 1)
